@@ -1,0 +1,26 @@
+{
+ "a": "depth5",
+ "weights": null,
+ "tc": "3000 ms/move",
+ "opponents": {
+  "engine4": {
+   "games": 50,
+   "w": 40,
+   "l": 8,
+   "d": 2,
+   "score": 0.82,
+   "elo_diff": 263,
+   "elo_lo": 162,
+   "elo_hi": 431,
+   "a_ms_per_move": 2809,
+   "a_nps": 17343,
+   "a_depth": 5.73,
+   "b_ms_per_move": 1120,
+   "b_nps": null,
+   "terminations": {
+    "checkmate": 48,
+    "threefold_repetition": 2
+   }
+  }
+ }
+}
