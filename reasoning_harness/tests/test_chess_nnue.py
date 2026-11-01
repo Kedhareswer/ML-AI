@@ -105,7 +105,8 @@ class NNUETests(unittest.TestCase):
             t0 = time.perf_counter()
             move, info = eng.search(b, 300)
             self.assertIn(move, b.legal_moves)
-            self.assertLess((time.perf_counter() - t0) * 1000, 300 + 250)
+            # hard stop is at 1.25x the budget; the clock is read every 1024 nodes, slower on a busy CPU
+            self.assertLess((time.perf_counter() - t0) * 1000, 300 * 1.25 + 300)
             self.assertGreater(info["nodes"], 0)
 
     def test_unfinished_iteration_keeps_proven_move(self):

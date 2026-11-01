@@ -10,6 +10,9 @@ cp -r arena "$out/arena"
 find "$out/arena" -name __pycache__ -prune -exec rm -rf {} +
 mkdir -p "$out/artifacts"
 cp -r artifacts/arena "$out/artifacts/arena"
+cp -r chess_nnue "$out/chess_nnue"  # depth 5 board at /depth5
+find "$out/chess_nnue" -name __pycache__ -prune -exec rm -rf {} +
+cp -r artifacts/chess_nnue "$out/artifacts/chess_nnue"
 for d in sudoku mini_sudoku tango queens zip patches wend chess pinpoint; do
   mkdir -p "$out/benchmarks/arena/$d"
   cp benchmarks/arena/$d/*.jsonl "$out/benchmarks/arena/$d/"
@@ -17,5 +20,6 @@ done
 cat > "$out/.gitattributes" <<'ATTR'
 *.pt filter=lfs diff=lfs merge=lfs -text
 *.npy filter=lfs diff=lfs merge=lfs -text
+*.nnue filter=lfs diff=lfs merge=lfs -text
 ATTR
 du -sh "$out"

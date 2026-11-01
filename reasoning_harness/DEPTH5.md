@@ -5,7 +5,7 @@
 2144; the intervals overlap). It solves **96.6%** of Kagi's 1,000 LLM chess puzzles (best LLM there:
 GPT-4.5, 84.8%) and plays at about **2110** against Stockfish's calibrated strength levels.
 
-- **Play it:** [huggingface.co/spaces/Kedhareswer/depth-5](https://huggingface.co/spaces/Kedhareswer/depth-5)
+- **Play it:** [the depth 5 board](https://kedhareswer-puzzle-arena.hf.space/depth5), a tab in the [Puzzle Arena Space](https://huggingface.co/spaces/Kedhareswer/puzzle-arena)
 - **Watch it play people and bots:** [lichess.org/@/paddyoaktree](https://lichess.org/@/paddyoaktree) (Lichess BOT account, online while its host PC runs it)
 - **Weights and code:** [huggingface.co/Kedhareswer/depth-5](https://huggingface.co/Kedhareswer/depth-5): `artifacts/chess_nnue/chess.nnue` (4.79 MB), the `chess_nnue` package, benchmark reports and tests
 - **Source:** [github.com/Kedhareswer/ML-AI](https://github.com/Kedhareswer/ML-AI) (`reasoning_harness/`)
