@@ -81,7 +81,7 @@ def kagi():
 
 def ablation():
     rows = []
-    for tag, label in [("nnue_full", "NN eval + new search"), ("nnue_plain", "NN eval + old search"),
+    for tag, label in [("nnue_full", "depth 5: NN eval + new search"), ("nnue_plain", "NN eval + old search"),
                        ("pst_full", "old eval + new search"), ("pst_plain", "old eval + old search")]:
         p = EV / f"games_ablation_{tag}.json"
         if p.exists():

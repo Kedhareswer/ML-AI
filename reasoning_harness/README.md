@@ -2,6 +2,8 @@
 
 > **New: [docparse](DOCPARSE.md)**: a 6 MB OCR model trained from scratch plus exact parsers, extracting text, tables and structure from PDF, images, Word and Excel files. Scored 36.2 on LlamaIndex's ParseBench (full 2,078 pages).
 >
+> **New: [depth 5](DEPTH5.md)**: a 4.8 MB NNUE chess engine trained from scratch on Lichess evaluations, numpy inference on CPU. Rated 2446 on the ChessBench LLM scale (best LLM there: 2144) and about 2110 against Stockfish's calibrated levels.
+>
 > **[Puzzle Arena](ARENA.md)**: networks trained from scratch for Sudoku (real Sudoku-Extreme), Mini Sudoku, Tango, Queens, Zip, Patches, Wend, chess (real Lichess puzzles), checkers and a Pinpoint experiment, with held-out benchmarks, screenshots and a screen recording.
 
 A **32.10 MB model trained from scratch**, with Python, CLI, a browser UI, a Colab notebook, resumable training and reproducible benchmarks. The current application solves small maze-planning problems. It is not a general chatbot or a multimodal training platform.

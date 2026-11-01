@@ -1,0 +1,27 @@
+{
+ "a": "pst:plain",
+ "weights": null,
+ "tc": "3000 ms/move",
+ "opponents": {
+  "engine4": {
+   "games": 50,
+   "w": 12,
+   "l": 16,
+   "d": 22,
+   "score": 0.46,
+   "elo_diff": -28,
+   "elo_lo": -102,
+   "elo_hi": 44,
+   "a_ms_per_move": 2896,
+   "a_nps": 39948,
+   "a_depth": 4.73,
+   "b_ms_per_move": 166,
+   "b_nps": null,
+   "terminations": {
+    "adjudicated_200": 12,
+    "checkmate": 28,
+    "threefold_repetition": 10
+   }
+  }
+ }
+}
