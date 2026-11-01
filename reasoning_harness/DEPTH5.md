@@ -98,7 +98,9 @@ material + piece-square tables, 3 s/move), both sides 3 s/move.
 | old eval + new search | 50 | 34 / 6 / 10 | **+220 (+134 to +341)** | 28k | 8.2 |
 | **depth 5: NN eval + new search** | 100 | 55 / 38 / 7 | +60 (-6 to +129) | 9k | 5.2 |
 
-DIRECT_MATCH
+Head to head, depth 5 vs old eval + new search (60 s + 0.6 s): **15 wins, 18 losses,
+4 draws** after 37 games (Elo -28, 95%: -141 to +78; the run was stopped before its
+planned 60 games). No clear winner at this time control.
 
 **The regression, plainly:** at 3 s/move in Python, the network costs more than it
 gives. Scoring a position with the network is about 2-3x slower than with the
