@@ -184,6 +184,7 @@ print(move, info)   # e.g. d2d4 {'depth': 6, 'nodes': ..., 'score': ..., 'ms': .
 ```
 
 - Browser board: `python -m chess_nnue.ui` (http://127.0.0.1:7863): drag or click to move, promotion picker, eval bar, take back, flip.
+- UCI engine (any chess GUI or harness, e.g. Cute Chess, Arena, python-chess): `python -m chess_nnue.uci` from `reasoning_harness/`.
 - Lichess bot: `chess_nnue/lichess_bot.py` is a [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot) "homemade" engine.
 
 ## Run the benchmarks

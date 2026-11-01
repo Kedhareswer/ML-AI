@@ -115,6 +115,23 @@ class NNUETests(unittest.TestCase):
         b = chess.Board("r1bqkb1r/ppp2p2/2n2n1p/4p1p1/P5P1/5P1N/1PPBP2P/RN1QKB1R w KQkq - 2 8")
         self.assertNotEqual(Engine(PST_Eval(), "plain").search(b, 1500)[0], chess.Move.from_uci("h3g5"))
 
+    def test_uci_engine_plays_legal_moves(self):
+        import sys
+        import chess.engine
+        root = Path(__file__).parent.parent
+        uci = chess.engine.SimpleEngine.popen_uci([sys.executable, "-m", "chess_nnue.uci", "--weights", str(self.path)], cwd=root)
+        try:
+            self.assertEqual(uci.id["name"], "depth 5")
+            board = chess.Board()
+            for _ in range(6):
+                move = uci.play(board, chess.engine.Limit(time=0.2)).move
+                self.assertIn(move, board.legal_moves)
+                board.push(move)
+            mate = chess.Board("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1")
+            self.assertEqual(uci.play(mate, chess.engine.Limit(white_clock=5, black_clock=5)).move, chess.Move.from_uci("a1a8"))
+        finally:
+            uci.quit()
+
     def test_finds_mate_in_one(self):
         b = chess.Board("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1")
         for eng in (Engine(self.nn), Engine(PST_Eval(), "plain")):
