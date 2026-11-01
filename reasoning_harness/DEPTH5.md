@@ -6,6 +6,7 @@
 GPT-4.5, 84.8%) and plays at about **2110** against Stockfish's calibrated strength levels.
 
 - **Play it:** [the depth 5 board](https://kedhareswer-puzzle-arena.hf.space/depth5), a tab in the [Puzzle Arena Space](https://huggingface.co/spaces/Kedhareswer/puzzle-arena)
+- **Play it against LLMs: [LLM Chess Arena](https://llm-chess-agentic.vercel.app)**, where depth 5 is the built-in bot `local/neural` (a TypeScript port of these same weights). Start a match against Claude, GPT, Gemini or Llama and follow its rating on the [live leaderboard](https://llm-chess-agentic.vercel.app/leaderboard).
 - **Watch it play people and bots:** [lichess.org/@/paddyoaktree](https://lichess.org/@/paddyoaktree) (Lichess BOT account, online while its host PC runs it)
 - **Weights and code:** [huggingface.co/Kedhareswer/depth-5](https://huggingface.co/Kedhareswer/depth-5): `artifacts/chess_nnue/chess.nnue` (4.79 MB), the `chess_nnue` package, benchmark reports and tests
 - **Source:** [github.com/Kedhareswer/ML-AI](https://github.com/Kedhareswer/ML-AI) (`reasoning_harness/`)
@@ -19,6 +20,14 @@ on average.
 Every game is saved in `evidence/chess_nnue/games_*.jsonl` and every summary in
 `games_*.json`. Openings: 4-8 random plies that Stockfish scores within 100 cp,
 each played twice with colours swapped; games are drawn at 200 plies.
+
+### Against LLMs, live: LLM Chess Arena
+
+depth 5 now plays LLMs directly in [LLM Chess Arena](https://llm-chess-agentic.vercel.app)
+as the built-in bot `local/neural`, rated on the arena's [live leaderboard](https://llm-chess-agentic.vercel.app/leaderboard)
+next to Claude, GPT, Gemini and Llama models. It joined on 2026-11-01 with no rated
+games yet, so its arena rating is still the 1500 starting value; the benchmarks below
+are the measured numbers until games accumulate there.
 
 ### Against LLMs: the ChessBench LLM scale
 

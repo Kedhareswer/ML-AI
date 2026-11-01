@@ -21,7 +21,8 @@ Sudoku-Extreme puzzles), Mini Sudoku, Tango, Queens, Zip, Patches, Wend,
 chess puzzles (real Lichess puzzles), checkers and a Pinpoint experiment.
 
 - **New: play [depth 5](https://huggingface.co/Kedhareswer/depth-5)**, a 4.8 MB NNUE chess engine
-  (tab "Chess: play depth 5", or [open the board directly](https://kedhareswer-puzzle-arena.hf.space/depth5)).
+  (tab "Chess: play depth 5", or [open the board directly](https://kedhareswer-puzzle-arena.hf.space/depth5)),
+  or watch it play LLMs in [LLM Chess Arena](https://llm-chess-agentic.vercel.app).
 - Pick a game and solve held-out puzzles with the network alone, network +
   backtracking, or a classical solver. Every answer is checked by an
   independent rule verifier.
