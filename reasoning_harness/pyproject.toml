@@ -19,9 +19,10 @@ games = ["chess>=1.10,<2", "zstandard>=0.22", "gensim>=4.3,<5", "pyarrow>=15", "
 sys2 = "sys2.cli:main"
 arena = "arena.cli:main"
 docparse = "docparse.cli:main"
+tinylm = "tinylm.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["sys2*", "arena*", "docparse*"]
+include = ["sys2*", "arena*", "docparse*", "tinylm*"]
 
 [tool.setuptools.package-data]
 sys2 = ["*.html"]

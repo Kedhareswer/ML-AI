@@ -1,0 +1,188 @@
+{
+  "milestone": "M1 honest baseline (pydoc)",
+  "data": {
+    "corpus": "pydoc topics, video cleaning, split by whole topic",
+    "split_sha256": {
+      "test": "7ab14dd662ff285ec917de9d29035041d31465f8ad129f0cda0f1f03387dae11",
+      "val": "ea33fc629848d887d1f18978383fac93f164017c847139506150ba0dc0efe759",
+      "train": "6535cf5b9baac322ab39cbc8a12880330484a0b3545bb745d60603ea31130025"
+    },
+    "characters": {
+      "test": 42856,
+      "val": 42523,
+      "train": 332040
+    },
+    "python": "3.12.13"
+  },
+  "threads": 8,
+  "steps": 2001,
+  "overlap": {
+    "val": {
+      "16-grams_also_in_train": 0.4743,
+      "32-grams_also_in_train": 0.3849,
+      "64-grams_also_in_train": 0.3794
+    },
+    "test": {
+      "16-grams_also_in_train": 0.5339,
+      "32-grams_also_in_train": 0.4446,
+      "64-grams_also_in_train": 0.4331
+    }
+  },
+  "novel_fraction": {
+    "val": 0.6151,
+    "test": 0.5555
+  },
+  "metric": "bits per character on positions 1..n-1 of the held-out text, each conditioned on all preceding text up to the model's context; 'novel' = only positions where the 32-character window ending at (and including) the scored character never occurs in the training split",
+  "models": {
+    "uniform": {
+      "val_bpc": 4.858,
+      "test_bpc": 4.858,
+      "test_bpc_novel": 4.858
+    },
+    "unigram": {
+      "val_bpc": 4.1676,
+      "test_bpc": 4.1468,
+      "test_bpc_novel": 4.152
+    },
+    "kneser_ney": {
+      "val_bpc": 1.033,
+      "test_bpc": 0.9571,
+      "test_bpc_novel": 1.4755,
+      "order": 16,
+      "val_bpc_by_order": {
+        "2": 3.3958,
+        "3": 2.5349,
+        "4": 1.8316,
+        "5": 1.5137,
+        "6": 1.3821,
+        "7": 1.31,
+        "8": 1.2566,
+        "9": 1.2046,
+        "10": 1.1597,
+        "11": 1.1255,
+        "12": 1.0968,
+        "13": 1.0755,
+        "14": 1.0564,
+        "15": 1.0431,
+        "16": 1.033
+      }
+    },
+    "t0_untrained": {
+      "val_bpc": 5.3499,
+      "test_bpc": 5.3285,
+      "test_bpc_novel": 5.3286
+    },
+    "t0": {
+      "val_bpc": {
+        "mean": 1.6483,
+        "min": 1.6314,
+        "max": 1.6646,
+        "values": [
+          1.6488,
+          1.6646,
+          1.6314
+        ]
+      },
+      "test_bpc": {
+        "mean": 1.6006,
+        "min": 1.5801,
+        "max": 1.6139,
+        "values": [
+          1.5801,
+          1.6139,
+          1.6077
+        ]
+      },
+      "test_bpc_novel": {
+        "mean": 1.6564,
+        "min": 1.641,
+        "max": 1.6762,
+        "values": [
+          1.641,
+          1.6762,
+          1.652
+        ]
+      },
+      "real_words_t0.8_train_vocab": [
+        85,
+        73,
+        84
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "steps": 2001,
+      "parameters": 345725
+    },
+    "ablation": {
+      "val_bpc": {
+        "mean": 3.4069,
+        "min": 3.4069,
+        "max": 3.4069,
+        "values": [
+          3.4069
+        ]
+      },
+      "test_bpc": {
+        "mean": 3.4074,
+        "min": 3.4074,
+        "max": 3.4074,
+        "values": [
+          3.4074
+        ]
+      },
+      "test_bpc_novel": {
+        "mean": 3.397,
+        "min": 3.397,
+        "max": 3.397,
+        "values": [
+          3.397
+        ]
+      },
+      "real_words_t0.8_train_vocab": [
+        7
+      ],
+      "seeds": [
+        0
+      ],
+      "steps": 2001,
+      "parameters": 5597
+    },
+    "t0_long": {
+      "val_bpc": {
+        "mean": 1.5282,
+        "min": 1.5282,
+        "max": 1.5282,
+        "values": [
+          1.5282
+        ]
+      },
+      "test_bpc": {
+        "mean": 1.432,
+        "min": 1.432,
+        "max": 1.432,
+        "values": [
+          1.432
+        ]
+      },
+      "test_bpc_novel": {
+        "mean": 1.8795,
+        "min": 1.8795,
+        "max": 1.8795,
+        "values": [
+          1.8795
+        ]
+      },
+      "real_words_t0.8_train_vocab": [
+        83
+      ],
+      "seeds": [
+        0
+      ],
+      "steps": 20010,
+      "parameters": 345725
+    }
+  }
+}

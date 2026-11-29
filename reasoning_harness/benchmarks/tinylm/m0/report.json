@@ -1,0 +1,386 @@
+{
+  "milestone": "M0 reproduce",
+  "data": {
+    "corpus": "pydoc_data.topics, video cleaning, whole corpus (no split, as in the video)",
+    "python": "3.12.13",
+    "characters": 417421,
+    "tokens": 29
+  },
+  "video": {
+    "source": "github.com/waleedmousa/lets-build-it/tree/main/tiny-llm (MIT), README 'My runs'",
+    "python": "3.13",
+    "characters": 454780,
+    "tokens": 29,
+    "parameters": 345725,
+    "ablation_parameters": 5597,
+    "loss_step_2000": 1.15,
+    "ablation_loss_step_2000": 2.36,
+    "real_words_untrained": 1,
+    "real_words_t0.8": 89,
+    "real_words_ablation": 9,
+    "real_words_t0.2": 99,
+    "real_words_t2.0": 10,
+    "seconds": 68,
+    "cpu": "2-core"
+  },
+  "threads": 4,
+  "steps": 2001,
+  "untrained": {
+    "real_words": 1,
+    "distinct_4grams": 1.0,
+    "page": "the ndxreixaoqqonmsd rsjcdav xjowlyelvdhtrgilj dfvz uz,pvt,udfsfvcgx g rgiicgrs,gfcgrccs.vjyd.zrntbstjhxrzfvgjwpdeuaggiu,drj ,idw,j,izhvv,vzlgavz id d. v.zrvaggef,cveliisdwwfvfu,wggegfpgivzisbgavpvrawvzqrg.iwgrtcteagezge ccc,riivrvx,cg,hjkfpri ryzgwgsfgrmiaaavdkazrr pwabu,,xfarsvzjg,vwasvz,ivzqcgid,,zrim cg.priifcgiufzrgivtpvrgfyiigi,kpz,zpzanrirqacgrriqvzrccgpz,vzvzcgranguasdhauaircfggzz,iiir"
+  },
+  "runs": {
+    "t0-seed0": {
+      "parameters": 345725,
+      "seconds": 442.01,
+      "loss_final_batch": 1.1088,
+      "loss_last100_mean": 1.1458,
+      "samples": {
+        "0.2": {
+          "real_words": 98,
+          "distinct_4grams": 0.547,
+          "page": "the instances of the class instances of the string of the string operations that comparisons  the builtin functions the string operations are aliondef functions are compound to the context in the context manager than the suite functions that comparisons  the context managers are not supported by the statement is conditional arguments, pop, but in the result in the compound not an instances in "
+        },
+        "0.8": {
+          "real_words": 77,
+          "distinct_4grams": 0.817,
+          "page": "the next is instance attributes will cause in this is a struct the classgetitem, floor must be calls be radegetited names the identifier names to be as a prometer, the index matches of the interpreter with is allows object consistent, the approprint stared by default in the an evaluated value suite and method, the index integrationgispla, then the class variables  interpretexprams accept this "
+        },
+        "2.0": {
+          "real_words": 9,
+          "distinct_4grams": 0.957,
+          "page": "the nextencates,nms, futud vely, lee mivsrsilj if z upor truib fboou d agaionan,und onlywwy belongbstes, alll when mustords. lide, , the ndsle trubleds w.rever ef, velongnw omiutly to py mathablement, when it mamtx. exgectna, loures, ly, keparametiwisthreeak theak p positft an svoj , wtspecify handlhs ime as , orcjinf, toythough.buginspecips name accessfuls classgetiteranausednambiguatity, ite"
+        }
+      }
+    },
+    "t0-seed1": {
+      "parameters": 345725,
+      "seconds": 49.18,
+      "loss_final_batch": 1.1654,
+      "loss_last100_mean": 1.1421,
+      "samples": {
+        "0.2": {
+          "real_words": 99,
+          "distinct_4grams": 0.377,
+          "page": "the instance of the class of the class instance is called in the class of the following code block is in the class of the following code in the comparison is returned by the following code in the class of the following operator is equivalent in the class of a class instance of the following operations in the class of the following code in the class of the following and class defines a string o"
+        },
+        "0.8": {
+          "real_words": 74,
+          "distinct_4grams": 0.842,
+          "page": "the number and on set the new longsteding the class of python stacking against exception. j a clashs for a variable not introding, ,     takes  p ideas  the argument line     function  simple . empty, else in made startement, in resofuncnes an exception method in the matches are not an exception is used to operators, when the a subclear class method hint will be getattring of names can be inve"
+        },
+        "2.0": {
+          "real_words": 10,
+          "distinct_4grams": 0.99,
+          "page": "the nsx,nix, cslymse futurevely, le, kiver in   fno uport , distecse a again, s, figllym.pymbdernibstjutrad.g wide mngithdyr byde, , the names tpobalos e..., p e,, veling whouf, thite pn matcase,p. awayly.xidqual.x. except c, lourve, pytjkepap repgwishere, a vdkey p positetsagrsval , whspeciffffend, foom obj, morojtup stoptopagalbaginapper , nr r argnfinv rcclpt,  iscoranates.nambizifint , ite"
+        }
+      }
+    },
+    "t0-seed2": {
+      "parameters": 345725,
+      "seconds": 45.94,
+      "loss_final_batch": 1.129,
+      "loss_last100_mean": 1.1673,
+      "samples": {
+        "0.2": {
+          "real_words": 96,
+          "distinct_4grams": 0.499,
+          "page": "the name is translated to the same as in the same as are as in the attribute object in the attribute of the code block object is a single a statement is traceback to the index in the form attribute or an instance of the more as are in the attribute object is a single of the attribute of the instance of the same as are as a sign indigit in the form command to be a class and to other containing "
+        },
+        "0.8": {
+          "real_words": 77,
+          "distinct_4grams": 0.837,
+          "page": "the nextends as nested. the name levelid replacement if its dist or more to be augmented with the builtin full objects order line, ,              id  s   .ind    ,      s     function ..  are ...proble.    is may as a generator from class a single with a call. if it is not parameter, wis not defined, the objects conditional number are differenced as are variables are instanced are reador tout "
+        },
+        "2.0": {
+          "real_words": 15,
+          "distinct_4grams": 0.987,
+          "page": "the nextenxactsonmed field vialuely, kivs ail cafnu tyiplicatist ore o agin, rskufignmence abc.rnabled xiffrom pdepangoordyr .ide, , .,y,ndsliate bl d. atom at ef, version would liject.getatsage,p.rawerlarxing, m.xager optional ureskey, jkep p recgwisedabcatable are posit, xa.bsvalu, was n, x.funcdo, ober aspeping, ufferiytonalonboui, wi,muchnror acchroquoteslot,  is, ranguageoablityard n, ite"
+        }
+      }
+    },
+    "ablation-seed0": {
+      "parameters": 5597,
+      "seconds": 2.07,
+      "loss_final_batch": 2.3802,
+      "loss_last100_mean": 2.3815,
+      "samples": {
+        "0.2": {
+          "real_words": 72,
+          "distinct_4grams": 0.267,
+          "page": "the in an in the the ate the ale the tin the t the in is the is an ang an in the the ale the an athe there ale in the ion the in in t in the in in an s athe an the te ang alle an the the the an the an the te the te the on con an ale the athe t in is there at the an  an inge an the the the ale an in an in the in in the the there an an the in an the an the are the t inthe ar an on an cang ale ar"
+        },
+        "0.8": {
+          "real_words": 5,
+          "distinct_4grams": 0.957,
+          "page": "the ns antin paly se atece velledlere ivar in  ifon t is t, d stecon a ag ioblset ionct won amernthe f wiserg widermecous tr , d , , thededile tiobl as ator al es, velinge womeanthe ofun mathabaty. anern axpaly mexcthone t cers ures clypltepline ons s oreca athean p pen cethan sthon, was ngsumpre de, one oropemprofind ttivas anon iners d ithenctr acches var clld,  isthennauns narangeand aleite"
+        },
+        "2.0": {
+          "real_words": 2,
+          "distinct_4grams": 0.992,
+          "page": "the nsxcexxaipsonmse futck vellowlyeckivsr ild dinz ty,pyt, d stecon o aghiobrs,ucigenym.pynd.icntbs jexiffrg widermngio dyp , d , , thednddllats bl ds atocamp ef, velingn womfumligeghpe matsageep.. we.qulxiblytmtestex o buc, lourexyclysjkepli ryogwischamea avdeacr, ponnuethan svam , waspy, ums sido, oime aspemprcuidifttivtonunonumaisppd,z canc r acforiovarcclld,  vathannaunsdoaubircaxpth, ite"
+        }
+      }
+    },
+    "ablation-seed1": {
+      "parameters": 5597,
+      "seconds": 2.01,
+      "loss_final_batch": 2.4099,
+      "loss_last100_mean": 2.3716,
+      "samples": {
+        "0.2": {
+          "real_words": 83,
+          "distinct_4grams": 0.181,
+          "page": "the in te in the the the the the the tinthe the in the the athe the the the the the the the an the s the ale the the the the tin the the the the the as athe at the te an the the the the in the athe an the the the the t on con there the the the te the the the the are the the an the the the the athe the in the the cthe athe the the the the in an the the the t the the the an the tan in an the in "
+        },
+        "0.8": {
+          "real_words": 7,
+          "distinct_4grams": 0.957,
+          "page": "the ns antintesentse atece velledlece ivar in  tin  t is t, d stecon a ag ionthe che cl won amernthe f analll wioermecous tr by w, , theded le tiobl as ator at es, velingn  omeanthe ofun tathas eperape lale alal tes ex o t cers urexcthas tepline ons s oreca atheacer pen chexan sthon, was ngsumpre de fone ors emprofind ttivas anon inis pe ithanctr acang te s clld,  isthennauns naranguand aleite"
+        },
+        "2.0": {
+          "real_words": 3,
+          "distinct_4grams": 0.995,
+          "page": "the nsxcexxaipsonmse futck vellowlyeduivsr ilj dfew tyipyt, d stecon o aghiobrs,ucigenym.pynd.. nths jexiffrg widermngiordyp .id , , thednddllats bl ds l..e al ef, velingn womfumligelfun matsagatp.. we.qulxiblytmtestex e buc, lourex,clysjkeplp ryogwischamea avdeacrr ponnuethan svam , waspy, umphe do, oime aspemprcutulfltivtonunoubugisppd,. canc r acchrsevarcclpt,  vathannaunsdoaubircaxpth, ite"
+        }
+      }
+    },
+    "ablation-seed2": {
+      "parameters": 5597,
+      "seconds": 2.04,
+      "loss_final_batch": 2.3842,
+      "loss_last100_mean": 2.3791,
+      "samples": {
+        "0.2": {
+          "real_words": 82,
+          "distinct_4grams": 0.135,
+          "page": "the in te in the the the the the the tinthe the in the the athe the the the the the the the an the s the ale the the the the the the the the the ore as athe athe athe inthe the the the the the athe an the the the the the the the the the the at the the the athe the t the the an the the the the athe the in the the the the the in the athe the the the the the the the the the an s on the an the in "
+        },
+        "0.8": {
+          "real_words": 5,
+          "distinct_4grams": 0.949,
+          "page": "the ns intinthaly se fithe velle lere ivar ile ifon ther t, d stecon a ag ioblse fioncl won bes nthe f wiserg widermecous tr by w, , theded le t obl as ator al es, ve ingn  omeame itof n tathas epr ape lale aly mexcthe o t cers vale clyplte at re ge s orecatatheacer pen cethan sthe ilots ngse s s de fone oropemprofind ttivas anon iners d ithencor acche ovar clllon isthennauns naranumand aleite"
+        },
+        "2.0": {
+          "real_words": 2,
+          "distinct_4grams": 0.992,
+          "page": "the nsxcexxaipsonmse futck vellowlyeckivsr ilj dfew ty,pyt, d stecon o aghiobrs,uncernym.pynd.crnths jexpadil widermngiordyp , d , , thednddllats bl ds l..camp ef, velingn womfumligeacpplsatsagavp.. we.qulxiblytmtestex o buc, lourexyclysjkepli ryogwischamea avdeacr, ponnuethan svaf , waspy, ums sido, oge obupemprcutul ttivtonunoubugisppd,z s nc r acchriovarcclld,  vathannaunsdoaubircaxpth, ite"
+        }
+      }
+    }
+  },
+  "t0_summary": {
+    "loss_last100_mean": {
+      "mean": 1.1517,
+      "min": 1.1421,
+      "max": 1.1673,
+      "values": [
+        1.1458,
+        1.1421,
+        1.1673
+      ]
+    },
+    "seconds": {
+      "mean": 179.0433,
+      "min": 45.94,
+      "max": 442.01,
+      "values": [
+        442.01,
+        49.18,
+        45.94
+      ]
+    },
+    "real_words_t0.2": {
+      "mean": 97.6667,
+      "min": 96,
+      "max": 99,
+      "values": [
+        98,
+        99,
+        96
+      ]
+    },
+    "real_words_t0.8": {
+      "mean": 76.0,
+      "min": 74,
+      "max": 77,
+      "values": [
+        77,
+        74,
+        77
+      ]
+    },
+    "real_words_t2.0": {
+      "mean": 11.3333,
+      "min": 9,
+      "max": 15,
+      "values": [
+        9,
+        10,
+        15
+      ]
+    },
+    "distinct_4grams_t0.2": {
+      "mean": 0.4743,
+      "min": 0.377,
+      "max": 0.547,
+      "values": [
+        0.547,
+        0.377,
+        0.499
+      ]
+    },
+    "distinct_4grams_t0.8": {
+      "mean": 0.832,
+      "min": 0.817,
+      "max": 0.842,
+      "values": [
+        0.817,
+        0.842,
+        0.837
+      ]
+    },
+    "distinct_4grams_t2.0": {
+      "mean": 0.978,
+      "min": 0.957,
+      "max": 0.99,
+      "values": [
+        0.957,
+        0.99,
+        0.987
+      ]
+    }
+  },
+  "ablation_summary": {
+    "loss_last100_mean": {
+      "mean": 2.3774,
+      "min": 2.3716,
+      "max": 2.3815,
+      "values": [
+        2.3815,
+        2.3716,
+        2.3791
+      ]
+    },
+    "seconds": {
+      "mean": 2.04,
+      "min": 2.01,
+      "max": 2.07,
+      "values": [
+        2.07,
+        2.01,
+        2.04
+      ]
+    },
+    "real_words_t0.2": {
+      "mean": 79.0,
+      "min": 72,
+      "max": 83,
+      "values": [
+        72,
+        83,
+        82
+      ]
+    },
+    "real_words_t0.8": {
+      "mean": 5.6667,
+      "min": 5,
+      "max": 7,
+      "values": [
+        5,
+        7,
+        5
+      ]
+    },
+    "real_words_t2.0": {
+      "mean": 2.3333,
+      "min": 2,
+      "max": 3,
+      "values": [
+        2,
+        3,
+        2
+      ]
+    },
+    "distinct_4grams_t0.2": {
+      "mean": 0.1943,
+      "min": 0.135,
+      "max": 0.267,
+      "values": [
+        0.267,
+        0.181,
+        0.135
+      ]
+    },
+    "distinct_4grams_t0.8": {
+      "mean": 0.9543,
+      "min": 0.949,
+      "max": 0.957,
+      "values": [
+        0.957,
+        0.957,
+        0.949
+      ]
+    },
+    "distinct_4grams_t2.0": {
+      "mean": 0.993,
+      "min": 0.992,
+      "max": 0.995,
+      "values": [
+        0.992,
+        0.995,
+        0.992
+      ]
+    }
+  },
+  "real_words_t0.8_spread": {
+    "samples_per_model": 50,
+    "page_seeds": "0-49",
+    "runs": {
+      "t0-seed0": {
+        "mean": 80.9,
+        "p5": 70,
+        "median": 80,
+        "p95": 91,
+        "max": 97
+      },
+      "t0-seed1": {
+        "mean": 80.3,
+        "p5": 71,
+        "median": 80,
+        "p95": 89,
+        "max": 93
+      },
+      "t0-seed2": {
+        "mean": 80.2,
+        "p5": 68,
+        "median": 81,
+        "p95": 88,
+        "max": 92
+      },
+      "ablation-seed0": {
+        "mean": 7.7,
+        "p5": 4,
+        "median": 8,
+        "p95": 12,
+        "max": 15
+      },
+      "ablation-seed1": {
+        "mean": 7.5,
+        "p5": 4,
+        "median": 7,
+        "p95": 10,
+        "max": 13
+      },
+      "ablation-seed2": {
+        "mean": 8.0,
+        "p5": 4,
+        "median": 8,
+        "p95": 12,
+        "max": 13
+      }
+    }
+  },
+  "timing_note": "The recorded 179 s per run was measured under unknown other load. Re-timed on an idle machine (2026-11-29, Intel i7-14700HX, one T0 run of 2,001 steps): 44.1 s on 4 threads, 49.6 s on 8 threads."
+}
