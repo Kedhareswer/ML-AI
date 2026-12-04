@@ -32,6 +32,8 @@ def _solvable(d, budget=30_000):
     except (ValueError, KeyError, IndexError):
         return False
     found, _, exhausted = search(puzzle, None, budget, count_limit=1)
+    if not found and d.get("kind") == "wend" and not d.get("extended"):
+        return _solvable({**d, "extended": True}, budget)  # same fallback dictionary as the solver
     return bool(found)
 
 
@@ -147,8 +149,19 @@ def _read_at(kind, board, n, root, to_move, repair):
         puzzle, fixes = _decode(slots, build, check)
     elif kind == "patches":
         crops = B.cells(board, n, inset=0.04)
-        slots = slots_for("patches_num", crops, [f"{c} number" for c in cell_names]) + \
-            slots_for("patches_shape", crops, [f"{c} shape" for c in cell_names])
+        nums = slots_for("patches_num", crops, [f"{c} number" for c in cell_names])
+        shapes = slots_for("patches_shape", crops, [f"{c} shape" for c in cell_names])
+        for (pn, ln, _), (ps, ls, _) in zip(nums, shapes):
+            # rule out shapes no rectangle of the read area can have: a square needs a square area,
+            # a wide or tall rectangle needs area >= 2
+            num = ln[int(pn.argmax())]
+            if num != "none":
+                area = int(num)
+                for j, s in enumerate(ls):
+                    if (s == "square" and int(area ** 0.5) ** 2 != area) or (s in ("wide", "tall") and area < 2):
+                        ps[j] = 0.0
+                ps /= max(ps.sum(), 1e-9)
+        slots = nums + shapes
 
         def build(ls):
             nums, shapes = ls[:n * n], ls[n * n:]

@@ -1,8 +1,8 @@
-﻿# Small model workflows
+# Small model workflows
 
 Train one of five small models from scratch, evaluate its weights on the project's own task, and export the files needed for inference. Each project defines its own data and metrics.
 
-**Try a trained model first.** In [Puzzle Arena](https://kedhareswer-puzzle-arena.hf.space/), open Sudoku and choose **Solve: network + backtracking**. Run **Solve: network only (no backtracking)** on the same board and compare the verdicts. To try training instead, [run the local workflow](#run-the-workflow).
+**Try a trained model first.** In [Puzzle Arena](https://kedhareswer-puzzle-arena.hf.space/), open Sudoku and choose **Network + backtracking search**. Run **Network only (one pass, no backtracking)** on the same board and compare the verdicts. To try training instead, [run the local workflow](#run-the-workflow).
 
 [![Puzzle Arena showing a verified solution to a held-out Sudoku puzzle](evidence/arena/sudoku-search.png)](https://kedhareswer-puzzle-arena.hf.space/)
 
