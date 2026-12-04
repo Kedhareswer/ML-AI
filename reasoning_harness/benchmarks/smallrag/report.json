@@ -1,0 +1,166 @@
+{
+  "dataset_sha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+  "dataset_articles": 35,
+  "calibration_articles": [
+    "Ctenophora",
+    "Immune_system",
+    "French_and_Indian_War",
+    "Packet_switching",
+    "European_Union_law",
+    "Intergovernmental_Panel_on_Climate_Change",
+    "1973_oil_crisis",
+    "Pharmacy",
+    "Black_Death",
+    "Geology",
+    "Jacksonville,_Florida",
+    "University_of_Chicago"
+  ],
+  "evaluation_articles": [
+    "Prime_number",
+    "Sky_(United_Kingdom)",
+    "Rhine",
+    "Southern_California",
+    "Normans",
+    "Yuan_dynasty",
+    "Economic_inequality",
+    "Victoria_(Australia)",
+    "Fresno,_California",
+    "Warsaw",
+    "Islamism",
+    "Imperialism",
+    "Harvard_University",
+    "Civil_disobedience",
+    "Amazon_rainforest",
+    "Computational_complexity_theory",
+    "Scottish_Parliament",
+    "Steam_engine",
+    "Force",
+    "Construction",
+    "Private_school",
+    "Huguenot",
+    "Oxygen"
+  ],
+  "runtime": {
+    "python": "3.12.13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3",
+    "threads": 2
+  },
+  "assets": {
+    "reader.onnx": {
+      "bytes": 33992642,
+      "sha256": "c81f8d8afe839c50794c20ca95dde47af615b200ad23d74c663d9e6107698e3f"
+    },
+    "tokenizer.json": {
+      "bytes": 711396,
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+    }
+  },
+  "calibration_top1": {
+    "margin": 3,
+    "n": 80,
+    "exact_match_pct": 83.75,
+    "token_f1_pct": 86.13,
+    "unanswerable_correct_pct": 85.0,
+    "answerable_exact_count": 33,
+    "answerable_token_f1_pct": 87.26,
+    "matrix": [
+      [
+        34,
+        6
+      ],
+      [
+        0,
+        40
+      ]
+    ],
+    "answer_decision_precision_pct": 86.96,
+    "answer_decision_recall_pct": 100.0,
+    "answer_decision_f1_pct": 93.02,
+    "gold_span_retrieval_pct": 92.5,
+    "correct_source_pct_of_answerable": 92.5,
+    "latency_p50_ms": 20.3,
+    "latency_p95_ms": 26.7
+  },
+  "calibration_top4": {
+    "margin": 7,
+    "n": 80,
+    "exact_match_pct": 85.0,
+    "token_f1_pct": 86.66,
+    "unanswerable_correct_pct": 90.0,
+    "answerable_exact_count": 32,
+    "answerable_token_f1_pct": 83.32,
+    "matrix": [
+      [
+        36,
+        4
+      ],
+      [
+        3,
+        37
+      ]
+    ],
+    "answer_decision_precision_pct": 90.24,
+    "answer_decision_recall_pct": 92.5,
+    "answer_decision_f1_pct": 91.36,
+    "gold_span_retrieval_pct": 95.0,
+    "correct_source_pct_of_answerable": 87.5,
+    "latency_p50_ms": 71.6,
+    "latency_p95_ms": 86.2
+  },
+  "selected_k": 4,
+  "evaluation_top1": {
+    "margin": 3,
+    "n": 160,
+    "exact_match_pct": 73.75,
+    "token_f1_pct": 76.82,
+    "unanswerable_correct_pct": 86.25,
+    "answerable_exact_count": 49,
+    "answerable_token_f1_pct": 67.38,
+    "matrix": [
+      [
+        69,
+        11
+      ],
+      [
+        20,
+        60
+      ]
+    ],
+    "answer_decision_precision_pct": 84.51,
+    "answer_decision_recall_pct": 75.0,
+    "answer_decision_f1_pct": 79.47,
+    "gold_span_retrieval_pct": 83.75,
+    "correct_source_pct_of_answerable": 71.25,
+    "latency_p50_ms": 18.4,
+    "latency_p95_ms": 24.7
+  },
+  "evaluation_top4": {
+    "margin": 7,
+    "n": 160,
+    "exact_match_pct": 75.0,
+    "token_f1_pct": 77.32,
+    "unanswerable_correct_pct": 88.75,
+    "answerable_exact_count": 49,
+    "answerable_token_f1_pct": 65.9,
+    "matrix": [
+      [
+        71,
+        9
+      ],
+      [
+        21,
+        59
+      ]
+    ],
+    "answer_decision_precision_pct": 86.76,
+    "answer_decision_recall_pct": 73.75,
+    "answer_decision_f1_pct": 79.73,
+    "gold_span_retrieval_pct": 97.5,
+    "correct_source_pct_of_answerable": 70.0,
+    "latency_p50_ms": 67.8,
+    "latency_p95_ms": 80.8
+  }
+}

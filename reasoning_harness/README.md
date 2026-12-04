@@ -1,6 +1,6 @@
 # Small model workflows
 
-Train one of five small models from scratch, evaluate it on its own task and export the weights for inference.
+Train and evaluate five small models from scratch, or ask questions about your documents with a sixth project, SmallRAG, which uses a quantized pretrained reader.
 
 ## Model index
 
@@ -10,6 +10,7 @@ Train one of five small models from scratch, evaluate it on its own task and exp
 | [Puzzle Arena](ARENA.md) · Puzzle-solving networks | [Open Sudoku](https://huggingface.co/spaces/Kedhareswer/puzzle-arena) and compare the network alone with backtracking on the same board. | [Puzzle models](https://huggingface.co/Kedhareswer/puzzle-arena) | [Watch a solve](evidence/arena/arena-demo.mp4) |
 | [depth 5](DEPTH5.md) · CPU chess engine | [Play the engine](https://kedhareswer-puzzle-arena.hf.space/depth5). Make the first move and watch its reply. | [NNUE model](https://huggingface.co/Kedhareswer/depth-5) | [Chess puzzle benchmark](evidence/chess_nnue/kagi_puzzles.png) |
 | [Tiny System 2](MODEL_CARD.md) · Maze-planning policy | [Launch the local maze UI](SYS2.md#run-the-packaged-model) and change a wall to test a new route. | [Packaged policy](artifacts/policy-v1/) | [Watch the maze replay](evidence/solving-demo.mp4) |
+| [SmallRAG](smallrag/model/README.md) · Local English document QA | [Ask a question about your text](smallrag/model/README.md#try-it) and inspect the cited passage. | [34.70 MB reader and tokenizer](smallrag/model/) | [QA benchmarks and confusion matrices](benchmarks/smallrag/README.md) |
 | [tinylm](TINYLM_PLAN.md) · Experimental character and byte language models | [Train and sample locally](README.md#run-the-workflow) using Python documentation as the corpus. | No released weights | [Held-out language-model results](benchmarks/tinylm/m3-mix/report.md) |
 
 The three browser demos run on two Hugging Face Spaces. docparse has its own Space. Puzzle Arena also hosts the depth 5 chessboard.
