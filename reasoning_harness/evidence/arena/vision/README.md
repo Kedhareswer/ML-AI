@@ -1,5 +1,9 @@
 # Solving from screenshots
 
+Try the [Sudoku input image](sudoku-input.jpg) in [Puzzle Arena](https://kedhareswer-puzzle-arena.hf.space/). Open Sudoku, upload the image and compare the cells the model read with the starting board. The capture below shows the result for that exact input.
+
+![Puzzle Arena displaying the Sudoku board read from the uploaded screenshot and its solution](sudoku-from-image.png)
+
 Recorded by `scripts/capture_vision.py`: Playwright uploads an image to the
 running `arena ui`, which reads it with the trained classifiers and solves it.
 The uploaded images (`*-input.*`) are kept next to the results

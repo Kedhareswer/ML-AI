@@ -377,7 +377,7 @@ def glicko2(results, tau=0.5):
 
 def cmd_puzzles(args):
     import csv
-    root = HERE.parent / "benchmarks" / "arena" / "chess"
+    root = args.puzzles
     sets = {name: ([json.loads(l) for l in open(root / f"{name}.jsonl")][: args.limit], "line") for name in ("test", "daily")}
     if args.kagi:
         sets["kagi"] = (list(csv.DictReader(open(args.kagi, newline="")))[: args.limit], "first")
@@ -415,6 +415,7 @@ def main():
     ap.add_argument("--maia-dir")
     ap.add_argument("--arena", help="path to the llm-chess-agentic checkout (for engine4)")
     ap.add_argument("--kagi", help="Kagi llm-chess-puzzles puzzles.csv")
+    ap.add_argument("--puzzles", type=Path, default=HERE.parent / "benchmarks" / "arena" / "chess")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)

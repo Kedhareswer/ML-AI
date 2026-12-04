@@ -20,6 +20,8 @@ Small neural networks trained **from scratch** on a CPU for Sudoku (real
 Sudoku-Extreme puzzles), Mini Sudoku, Tango, Queens, Zip, Patches, Wend,
 chess puzzles (real Lichess puzzles), checkers and a Pinpoint experiment.
 
+**Try one board.** Open Sudoku and choose **Solve: network + backtracking**. Read the verifier's verdict, then choose **Solve: network only (no backtracking)** on the same board to see what changes.
+
 - **New: play [depth 5](https://huggingface.co/Kedhareswer/depth-5)**, a 4.8 MB NNUE chess engine
   (tab "Chess: play depth 5", or [open the board directly](https://kedhareswer-puzzle-arena.hf.space/depth5)),
   or watch it play LLMs in [LLM Chess Arena](https://llm-chess-agentic.vercel.app).

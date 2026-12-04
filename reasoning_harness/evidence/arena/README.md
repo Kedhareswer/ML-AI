@@ -1,4 +1,8 @@
-# Arena evidence
+# Puzzle Arena in action
+
+In this Sudoku-Extreme example, the network guided the search through 54 states and the verifier accepted the filled board. Click the capture to try another puzzle, or [watch the recorded session](arena-demo.mp4).
+
+[![Puzzle Arena showing a solved Sudoku and the verifier verdict](sudoku-search.png)](https://kedhareswer-puzzle-arena.hf.space/)
 
 Captured by `scripts/capture_arena.py`: Playwright drives Chromium against the
 locally running `arena ui` server with the trained models. Every screenshot is

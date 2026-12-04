@@ -1,4 +1,8 @@
-# Actual running application
+# Watch Tiny System 2 solve a maze
+
+Follow the route from start to goal in [the maze recording](solving-demo.mp4). In the forced-detour example below, the trained policy reaches the goal in nine moves. Try changing a wall and running the policy again in the [local maze UI](../SYS2.md#run-the-packaged-model).
+
+![Maze UI showing the verified nine-move route around the barrier](neural-detour.png)
 
 These are real Playwright captures of Chromium interacting with the locally running model server. Browser assertions checked that every displayed solve returned `solved: true`. The model was the packaged 8,024,004-parameter policy trained for 1,500 steps. No generated imagery, substituted model responses or mock API was used.
 
