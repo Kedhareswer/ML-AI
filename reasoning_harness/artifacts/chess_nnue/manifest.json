@@ -1,0 +1,20 @@
+{
+ "architecture": "NNUE 9216x2 (768 piece-squares x 12 king buckets, mirrored) -> 256x2 int16 SCReLU -> 32 -> 32 -> 1",
+ "parameters": 2377057,
+ "bytes": 4789188,
+ "sha256": "1af18bebb768d96b402d60fa70c873b7c7758ac3ce8193c7b8567cf40148a16c",
+ "format_version": 1,
+ "data": "Lichess evaluation database (CC0), first 2.19 GB of lichess_db_eval.jsonl.zst (2026-10-02 dump), quiet best moves only",
+ "training": {
+  "positions": 24000000,
+  "train": 23900000,
+  "val": 100000,
+  "steps": 5834,
+  "best_step": 5834,
+  "best_val_loss": 0.012028,
+  "batch": 16384,
+  "epochs": 4.0,
+  "lr": 0.001,
+  "seconds": 1642
+ }
+}

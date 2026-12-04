@@ -33,6 +33,10 @@ class Models:
                 elif kind == "checkers":
                     from .games.checkers import load
                     self.cache[kind] = load(self.root / "checkers" / "weights.pt")
+                elif kind == "depth5":
+                    from chess_nnue.engine import Engine
+                    from chess_nnue.net import NNUE
+                    self.cache[kind] = (Engine(NNUE(self.root.parent / "chess_nnue" / "chess.nnue")), Lock())
                 elif kind == "pinpoint":
                     from .games.pinpoint import Guesser, LinkGuesser
                     cands = (self.root / "pinpoint" / "candidates.txt").read_text().split()
@@ -153,6 +157,9 @@ def handle(models, path, payload):
         result, _ = ck.apply(internal, move)  # comes back in the opponent's view
         after = ck.flip(result) if dark_to_move else result  # back to the absolute (dark-up) view
         return {"move": path_, "captures": len(move[1]), "after": after.tolist()}
+    if path == "/api/play":  # depth 5 (chess_nnue) board, served at /depth5
+        from chess_nnue.ui import handle as play
+        return play(*models.get("depth5"), payload)
     if path == "/api/pinpoint":
         clues = [c for c in payload["clues"] if isinstance(c, str) and c.strip()][:5]
         guesser = models.get("pinpoint")
@@ -186,6 +193,12 @@ def serve(root="artifacts/arena", port=7861, tests="benchmarks/arena", host="127
             try:
                 if u.path == "/":
                     return self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+                if u.path == "/depth5":
+                    from chess_nnue.ui import PAGE as DEPTH5
+                    return self.send(200, DEPTH5.read_bytes(), "text/html; charset=utf-8")
+                if u.path.startswith("/piece/"):
+                    from chess_nnue.ui import PIECES
+                    return self.send(200, PIECES[u.path[7:-4]], "image/svg+xml")
                 if u.path == "/api/models":
                     return self.send(200, models.available())
                 if u.path == "/api/example":

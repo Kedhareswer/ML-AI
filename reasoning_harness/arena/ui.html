@@ -75,6 +75,7 @@ let kind="sudoku",row=null,busy=false,timer=null;
 const $=id=>document.getElementById(id);
 const tabs=$("tabs");
 for(const k in KINDS){const b=document.createElement("button");b.textContent=KINDS[k].label;b.dataset.k=k;b.onclick=()=>select(k);tabs.appendChild(b)}
+{const b=document.createElement("button");b.textContent="Chess: play depth 5";b.title="Play the 4.8 MB NNUE engine";b.onclick=()=>location.href="depth5";tabs.appendChild(b)}
 async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 function status(html){$("status").innerHTML=html}
 // one labelled block: where the puzzle came from, who answered, and the outcome

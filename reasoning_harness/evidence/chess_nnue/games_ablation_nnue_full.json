@@ -1,0 +1,26 @@
+{
+ "a": "nnue:full",
+ "weights": "artifacts/chess_nnue/chess.nnue",
+ "tc": "3000 ms/move",
+ "opponents": {
+  "engine4": {
+   "games": 100,
+   "w": 55,
+   "l": 38,
+   "d": 7,
+   "score": 0.585,
+   "elo_diff": 60,
+   "elo_lo": -6,
+   "elo_hi": 129,
+   "a_ms_per_move": 2885,
+   "a_nps": 9380,
+   "a_depth": 5.18,
+   "b_ms_per_move": 590,
+   "b_nps": null,
+   "terminations": {
+    "checkmate": 93,
+    "threefold_repetition": 7
+   }
+  }
+ }
+}

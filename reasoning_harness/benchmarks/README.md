@@ -2,7 +2,7 @@
 
 These results describe the earlier failed autoregressive prototypes. The current trained policy, strict holdout results, three training repetitions and local solver readiness are documented in [POLICY_RESULTS.md](POLICY_RESULTS.md).
 
-**Current model status: NOT READY.** Successful execution of the harness does not establish model quality. Neither saved checkpoint meets the proposed quality gates. The default-size checkpoint has only two training steps; it is a training/export smoke artifact.
+**Both historical prototypes missed their quality gates.** The default-size checkpoint has only two training steps and was used to check training and export. To try the later maze policy, [open the local demo](../SYS2.md#run-the-packaged-model). For the other four projects and their evaluations, see the [workflow guide](../README.md).
 
 ## Saved evidence
 

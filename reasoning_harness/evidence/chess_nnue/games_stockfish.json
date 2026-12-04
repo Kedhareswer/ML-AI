@@ -1,0 +1,74 @@
+{
+ "a": "nnue:full",
+ "weights": "artifacts/chess_nnue/chess.nnue",
+ "tc": "60+0.6",
+ "opponents": {
+  "sf1800": {
+   "games": 50,
+   "w": 32,
+   "l": 14,
+   "d": 4,
+   "score": 0.68,
+   "elo_diff": 131,
+   "elo_lo": 40,
+   "elo_hi": 244,
+   "a_ms_per_move": 1687,
+   "a_nps": 16592,
+   "a_depth": 5.34,
+   "b_ms_per_move": 1930,
+   "b_nps": null,
+   "terminations": {
+    "adjudicated_200": 1,
+    "checkmate": 46,
+    "threefold_repetition": 3
+   }
+  },
+  "sf2100": {
+   "games": 50,
+   "w": 21,
+   "l": 19,
+   "d": 10,
+   "score": 0.52,
+   "elo_diff": 14,
+   "elo_lo": -73,
+   "elo_hi": 103,
+   "a_ms_per_move": 1615,
+   "a_nps": 19592,
+   "a_depth": 5.72,
+   "b_ms_per_move": 1789,
+   "b_nps": null,
+   "terminations": {
+    "adjudicated_200": 1,
+    "checkmate": 40,
+    "threefold_repetition": 9
+   }
+  },
+  "sf2400": {
+   "games": 50,
+   "w": 7,
+   "l": 24,
+   "d": 19,
+   "score": 0.33,
+   "elo_diff": -123,
+   "elo_lo": -208,
+   "elo_hi": -50,
+   "a_ms_per_move": 1433,
+   "a_nps": 16828,
+   "a_depth": 5.81,
+   "b_ms_per_move": 1528,
+   "b_nps": null,
+   "terminations": {
+    "adjudicated_200": 7,
+    "checkmate": 31,
+    "insufficient_material": 1,
+    "threefold_repetition": 11
+   }
+  }
+ },
+ "stockfish_uci_elo_rating": {
+  "rating": 2110,
+  "lo": 2044,
+  "hi": 2178,
+  "games": 150
+ }
+}

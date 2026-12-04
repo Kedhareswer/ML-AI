@@ -1,0 +1,147 @@
+{
+  "milestone": "M1 honest baseline (PubText v1, bytes)",
+  "data": {
+    "corpus": "data\\tinylm\\pubtext-v1",
+    "corpus_sha256": {
+      "test": "a1f67d88f2f89b256521c0880b37ed4526db44bce5a88c823081bc25dec493fe",
+      "val": "26dac54205b2d8bc7babcfbf6eeb6b9d03d0e3106365b91cf80fd97fbf04601b",
+      "train": "af713c98398ce453438cd7dd3b123952b92aa76310c8a2f533502ca10ba08375"
+    },
+    "train_prefix_bytes": 7000000,
+    "train_prefix_sha256": "46d0ee78b5f971d9137d0266924f64c5712b176e8ab5f577d78886c11af7a37a",
+    "tokens": "bytes (256)",
+    "python": "3.12.13"
+  },
+  "threads": 4,
+  "steps": 4560,
+  "eval": {
+    "chunks_per_split": 200,
+    "chunk_bytes": 5000,
+    "scored_bytes_per_split": 999800,
+    "rule": "each chunk scored on its own; first byte unscored; history never crosses chunks"
+  },
+  "metric": "bits per byte (primary) and bits per character (total bits / characters completed by the scored bytes)",
+  "models": {
+    "uniform": {
+      "val_bpb": 8.0,
+      "val_bpc": 8.063,
+      "test_bpb": 8.0,
+      "test_bpc": 8.0328
+    },
+    "unigram": {
+      "val_bpb": 4.6954,
+      "val_bpc": 4.7324,
+      "test_bpb": 4.5846,
+      "test_bpc": 4.6034
+    },
+    "kneser_ney": {
+      "val_bpb": 2.3655,
+      "val_bpc": 2.3841,
+      "test_bpb": 2.2356,
+      "test_bpc": 2.2448,
+      "order": 7,
+      "val_bpb_by_order": {
+        "2": 3.77,
+        "3": 3.1474,
+        "4": 2.7245,
+        "5": 2.4779,
+        "6": 2.3825,
+        "7": 2.3655
+      },
+      "best_order_at_top_of_range": true
+    },
+    "t0_untrained": {
+      "val_bpb": 8.4982,
+      "val_bpc": 8.5651,
+      "test_bpb": 8.4789,
+      "test_bpc": 8.5137
+    },
+    "t0": {
+      "val_bpb": {
+        "mean": 2.5658,
+        "min": 2.5545,
+        "max": 2.5733,
+        "values": [
+          2.5545,
+          2.5696,
+          2.5733
+        ]
+      },
+      "val_bpc": {
+        "mean": 2.586,
+        "min": 2.5746,
+        "max": 2.5935,
+        "values": [
+          2.5746,
+          2.5898,
+          2.5935
+        ]
+      },
+      "test_bpb": {
+        "mean": 2.4565,
+        "min": 2.4508,
+        "max": 2.4621,
+        "values": [
+          2.4508,
+          2.4621,
+          2.4567
+        ]
+      },
+      "test_bpc": {
+        "mean": 2.4666,
+        "min": 2.4609,
+        "max": 2.4722,
+        "values": [
+          2.4609,
+          2.4722,
+          2.4668
+        ]
+      },
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "steps": 4560,
+      "parameters": 389536,
+      "characters_seen": 7004160,
+      "bytes_seen_per_parameter": 18.0,
+      "passes_over_prefix": 1.0,
+      "samples": [
+        {
+          "seed": 0,
+          "page": "The Two vessel. By which a curious more of view their was sayself face of a signituation of disiteroctly and navigation instantly pieces, and Sleathwardwing\nhim by two instanion.we remained to was that the \"this\" and you mor!\" I ready went to may be\nend the wrestlers, as the opposite a such right of charted, years struck of\nher beyman the flas service which this within of serious,\nin which imo",
+          "distinct_4grams": 0.88,
+          "real_words_lowercased": 78
+        },
+        {
+          "seed": 1,
+          "page": "The clothes were never gone brought through\ninduscasion of all I call to already that was wonder the barker and approaching skell pinjure and Sleeples, with\nhis both men set in owners from closely pass of she is raised\nin the coprished that the realing off owner of the romantic to\nregist of regich of far and years strucked his demong his can second the \"Nove(1) Cyr. 80 of serious,\nMrs. And Gao",
+          "distinct_4grams": 0.901,
+          "real_words_lowercased": 74
+        },
+        {
+          "seed": 2,
+          "page": "The class and charge in feell quaint of the\ninduccliar assually the comminate of the two direction of her health part and slanks ppeached hiron began? Adm.\n\nThere was since behavened and given when the the breach and any forward reader that the failures of two restreater of whom the pass of really of far ank years structing\nof the man the flam and the ship and subording the\nthis arise than imo",
+          "distinct_4grams": 0.855,
+          "real_words_lowercased": 71
+        }
+      ],
+      "train_prefix_bpb": {
+        "mean": 2.2278,
+        "min": 2.2243,
+        "max": 2.2317,
+        "values": [
+          2.2243,
+          2.2275,
+          2.2317
+        ]
+      }
+    }
+  },
+  "train_fit_chunks": {
+    "offsets_seed": 3,
+    "chunks": 200,
+    "chunk_bytes": 5000
+  }
+}

@@ -12,6 +12,8 @@ independent rule verifier.
 - **Source:** [github.com/Kedhareswer/ML-AI](https://github.com/Kedhareswer/ML-AI/tree/main/reasoning_harness) (`reasoning_harness/`)
 - **Full results and method notes:** [ARENA.md](https://github.com/Kedhareswer/ML-AI/blob/main/reasoning_harness/ARENA.md)
 
+In Sudoku, choose **Network + backtracking search**, then **Network only (one pass, no backtracking)** on the same board. Compare the verifier verdicts. To play chess yourself, [open the depth 5 board](https://kedhareswer-puzzle-arena.hf.space/depth5), [inspect its weights](https://huggingface.co/Kedhareswer/depth-5), or [watch it play LLMs](https://llm-chess-agentic.vercel.app).
+
 ![Held-out results](https://raw.githubusercontent.com/Kedhareswer/ML-AI/main/reasoning_harness/evidence/arena/benchmark-summary.png)
 
 ## At a glance

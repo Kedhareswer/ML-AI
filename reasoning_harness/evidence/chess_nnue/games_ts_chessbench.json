@@ -1,0 +1,70 @@
+{
+ "a": "depth5",
+ "weights": null,
+ "tc": "60.0+0.6",
+ "opponents": {
+  "maia1100": {
+   "games": 100,
+   "w": 98,
+   "l": 1,
+   "d": 1,
+   "score": 0.985,
+   "elo_diff": 727,
+   "elo_lo": 568,
+   "elo_hi": 1200,
+   "a_ms_per_move": 2056,
+   "a_nps": 15332,
+   "a_depth": 5.23,
+   "b_ms_per_move": 44,
+   "b_nps": null,
+   "terminations": {
+    "checkmate": 99,
+    "threefold_repetition": 1
+   }
+  },
+  "maia1900": {
+   "games": 100,
+   "w": 90,
+   "l": 4,
+   "d": 6,
+   "score": 0.93,
+   "elo_diff": 449,
+   "elo_lo": 356,
+   "elo_hi": 629,
+   "a_ms_per_move": 1936,
+   "a_nps": 22184,
+   "a_depth": 5.85,
+   "b_ms_per_move": 28,
+   "b_nps": null,
+   "terminations": {
+    "checkmate": 94,
+    "stalemate": 1,
+    "threefold_repetition": 5
+   }
+  },
+  "random": {
+   "games": 100,
+   "w": 100,
+   "l": 0,
+   "d": 0,
+   "score": 1.0,
+   "elo_diff": 1200,
+   "elo_lo": 1200,
+   "elo_hi": 1200,
+   "a_ms_per_move": 2359,
+   "a_nps": 37877,
+   "a_depth": 6.07,
+   "b_ms_per_move": 0,
+   "b_nps": null,
+   "terminations": {
+    "checkmate": 100
+   }
+  }
+ },
+ "chessbench_rating": {
+  "rating": 2286,
+  "lo": 2178,
+  "hi": 2418,
+  "games": 300
+ }
+}
