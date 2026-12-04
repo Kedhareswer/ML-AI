@@ -1,28 +1,23 @@
 # ML-AI
 
-Five small models trained from scratch to solve puzzles, play chess, read documents, plan maze routes and predict text. You can try the released models in a browser or use the shared Python workflow to train, evaluate and export one yourself.
+Five small-model projects cover document parsing, puzzle solving, chess, maze planning and language modeling. Try three in your browser or use the shared Python workflow to train, evaluate and export a model locally.
 
-**[Try a Sudoku in Puzzle Arena](https://huggingface.co/spaces/Kedhareswer/puzzle-arena)**. Choose Sudoku and run the network with backtracking. Inspect the filled board and the verifier's verdict. Then try the network alone on the same puzzle. Does it still solve it?
+## Model index
 
-[![Puzzle Arena showing a Sudoku-Extreme puzzle solved with network-guided backtracking and its verifier result](reasoning_harness/evidence/arena/sudoku-search.png)](https://huggingface.co/spaces/Kedhareswer/puzzle-arena)
-
-[Watch the two-minute Arena recording](reasoning_harness/evidence/arena/arena-demo.mp4) · [Train and export your first model](reasoning_harness/README.md#run-the-workflow)
-
-| Project | What it is | Card | Try it |
+| Project and guide | Try it | Weights | See a result |
 |---|---|---|---|
-| **docparse** | Document parser with a 6 MB OCR model (PDF, images, Word, Excel, PowerPoint); ParseBench 36.2 | [DOCPARSE.md](reasoning_harness/DOCPARSE.md) | [Space](https://huggingface.co/spaces/Kedhareswer/docparse) · [model](https://huggingface.co/Kedhareswer/docparse) |
-| **depth 5** | 4.8 MB NNUE chess engine on CPU; 2446 on the ChessBench LLM scale (best LLM 2144), 96.6% on Kagi's LLM chess puzzles | [DEPTH5.md](reasoning_harness/DEPTH5.md) | [Play](https://kedhareswer-puzzle-arena.hf.space/depth5) · [vs LLMs](https://llm-chess-agentic.vercel.app) · [model](https://huggingface.co/Kedhareswer/depth-5) · [Lichess](https://lichess.org/@/paddyoaktree) |
-| **Puzzle Arena** | Networks for Sudoku, Queens, Tango, Zip, chess and more | [ARENA.md](reasoning_harness/ARENA.md) | [Space](https://huggingface.co/spaces/Kedhareswer/puzzle-arena) |
-| **tinylm** | Experimental character and byte language models. In progress, no released weights. | [Milestones](reasoning_harness/TINYLM_PLAN.md) | [Benchmarks](reasoning_harness/benchmarks/tinylm/) |
-| **Tiny System 2** | 32 MB maze-planning policy with verified search | [MODEL_CARD.md](reasoning_harness/MODEL_CARD.md) | — |
+| [docparse](reasoning_harness/DOCPARSE.md) · Document parsing and OCR | [Upload a PDF](https://huggingface.co/spaces/Kedhareswer/docparse) and select a block in **Pages** to inspect its text. | [OCR model](https://huggingface.co/Kedhareswer/docparse) | [Parsing benchmark](reasoning_harness/evidence/docparse/parsebench_dimensions.png) |
+| [Puzzle Arena](reasoning_harness/ARENA.md) · Puzzle-solving networks | [Open Sudoku](https://huggingface.co/spaces/Kedhareswer/puzzle-arena) and compare the network alone with backtracking on the same board. | [Puzzle models](https://huggingface.co/Kedhareswer/puzzle-arena) | [Watch a solve](reasoning_harness/evidence/arena/arena-demo.mp4) |
+| [depth 5](reasoning_harness/DEPTH5.md) · CPU chess engine | [Play the engine](https://kedhareswer-puzzle-arena.hf.space/depth5). Make the first move and watch its reply. | [NNUE model](https://huggingface.co/Kedhareswer/depth-5) | [Chess puzzle benchmark](reasoning_harness/evidence/chess_nnue/kagi_puzzles.png) |
+| [Tiny System 2](reasoning_harness/MODEL_CARD.md) · Maze-planning policy | [Launch the local maze UI](reasoning_harness/SYS2.md#run-the-packaged-model) and change a wall to test a new route. | [Packaged policy](reasoning_harness/artifacts/policy-v1/) | [Watch the maze replay](reasoning_harness/evidence/solving-demo.mp4) |
+| [tinylm](reasoning_harness/TINYLM_PLAN.md) · Experimental character and byte language models | [Train and sample locally](reasoning_harness/README.md#run-the-workflow) using Python documentation as the corpus. | No released weights | [Held-out language-model results](reasoning_harness/benchmarks/tinylm/m3-mix/report.md) |
 
-```bash
-cd reasoning_harness
-pip install -e '.[docs]'
-docparse ui            # http://127.0.0.1:7862
-```
+The three browser demos run on two Hugging Face Spaces. docparse has its own Space. Puzzle Arena also hosts the depth 5 chessboard.
 
-For PowerPoint, legacy Office, RTF and OpenDocument conversions, install LibreOffice and put `soffice` on PATH.
+### Demo previews
 
-[`archive/`](archive/) keeps older coursework notebooks and datasets. docparse's corpus builder
-(`scripts/build_doc_corpus.py`) and real-PDF benchmark read a few files from there.
+| docparse · parsing results | Puzzle Arena · verified Sudoku | depth 5 · chess puzzle results |
+|---|---|---|
+| [![docparse benchmark scores by document parsing task](reasoning_harness/evidence/docparse/parsebench_dimensions.png)](https://huggingface.co/spaces/Kedhareswer/docparse) | [![Sudoku board with a verified solution](reasoning_harness/evidence/arena/sudoku-search.png)](https://huggingface.co/spaces/Kedhareswer/puzzle-arena) | [![depth 5 performance on Kagi chess puzzles](reasoning_harness/evidence/chess_nnue/kagi_puzzles.png)](https://kedhareswer-puzzle-arena.hf.space/depth5) |
+
+[Run the training workflow](reasoning_harness/README.md#run-the-workflow) · [Browse archived coursework and datasets](archive/)
