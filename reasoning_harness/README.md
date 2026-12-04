@@ -1,20 +1,24 @@
 # Small model workflows
 
-Train one of five small models from scratch, evaluate its weights on the project's own task, and export the files needed for inference. Each project defines its own data and metrics.
+Train one of five small models from scratch, evaluate it on its own task and export the weights for inference.
 
-**Try a trained model first.** In [Puzzle Arena](https://kedhareswer-puzzle-arena.hf.space/), open Sudoku and choose **Network + backtracking search**. Run **Network only (one pass, no backtracking)** on the same board and compare the verdicts. To try training instead, [run the local workflow](#run-the-workflow).
+## Model index
 
-[![Puzzle Arena showing a verified solution to a held-out Sudoku puzzle](evidence/arena/sudoku-search.png)](https://kedhareswer-puzzle-arena.hf.space/)
+| Project and guide | Try it | Weights | See a result |
+|---|---|---|---|
+| [docparse](DOCPARSE.md) · Document parsing and OCR | [Upload a PDF](https://huggingface.co/spaces/Kedhareswer/docparse) and select a block in **Pages** to inspect its text. | [OCR model](https://huggingface.co/Kedhareswer/docparse) | [Parsing benchmark](evidence/docparse/parsebench_dimensions.png) |
+| [Puzzle Arena](ARENA.md) · Puzzle-solving networks | [Open Sudoku](https://huggingface.co/spaces/Kedhareswer/puzzle-arena) and compare the network alone with backtracking on the same board. | [Puzzle models](https://huggingface.co/Kedhareswer/puzzle-arena) | [Watch a solve](evidence/arena/arena-demo.mp4) |
+| [depth 5](DEPTH5.md) · CPU chess engine | [Play the engine](https://kedhareswer-puzzle-arena.hf.space/depth5). Make the first move and watch its reply. | [NNUE model](https://huggingface.co/Kedhareswer/depth-5) | [Chess puzzle benchmark](evidence/chess_nnue/kagi_puzzles.png) |
+| [Tiny System 2](MODEL_CARD.md) · Maze-planning policy | [Launch the local maze UI](SYS2.md#run-the-packaged-model) and change a wall to test a new route. | [Packaged policy](artifacts/policy-v1/) | [Watch the maze replay](evidence/solving-demo.mp4) |
+| [tinylm](TINYLM_PLAN.md) · Experimental character and byte language models | [Train and sample locally](README.md#run-the-workflow) using Python documentation as the corpus. | No released weights | [Held-out language-model results](benchmarks/tinylm/m3-mix/report.md) |
 
-The captured run explored 54 states before the verifier accepted the solution. [Watch the session](evidence/arena/arena-demo.mp4) · [Inspect the recorded response](evidence/arena/captures.json)
+The three browser demos run on two Hugging Face Spaces. docparse has its own Space. Puzzle Arena also hosts the depth 5 chessboard.
 
-| Project | Training and evaluation | Guide |
+### Demo previews
+
+| docparse · parsing results | Puzzle Arena · verified Sudoku | depth 5 · chess puzzle results |
 |---|---|---|
-| Tiny System 2 | Learn moves from generated mazes. Compare policy rollouts, verified search and BFS on unseen layouts. | [Usage](SYS2.md) · [Model card](MODEL_CARD.md) |
-| Puzzle Arena | Train a grid network on one puzzle family. Measure held-out solve rates with and without search. | [Datasets and games](ARENA.md) |
-| depth 5 | Train an NNUE evaluator on packed Lichess positions. Measure how often the CPU engine solves held-out chess puzzles. | [Data preparation and engine benchmarks](DEPTH5.md) |
-| docparse | Train a line recognizer on rendered text. Measure OCR errors on held-out lines, synthetic pages and available real PDFs. The parser accepts PDF, images, Word, Excel and PowerPoint. | [Formats, OCR and benchmarks](DOCPARSE.md) |
-| tinylm | Train a character model on Python documentation and measure bits per character on held-out topics. The broader language-model project is **in progress, with no released weights**. | [Milestones](TINYLM_PLAN.md) · [Results](benchmarks/tinylm/) |
+| [![docparse benchmark scores by document parsing task](evidence/docparse/parsebench_dimensions.png)](https://huggingface.co/spaces/Kedhareswer/docparse) | [![Sudoku board with a verified solution](evidence/arena/sudoku-search.png)](https://huggingface.co/spaces/Kedhareswer/puzzle-arena) | [![depth 5 performance on Kagi chess puzzles](evidence/chess_nnue/kagi_puzzles.png)](https://kedhareswer-puzzle-arena.hf.space/depth5) |
 
 ## Run the workflow
 
