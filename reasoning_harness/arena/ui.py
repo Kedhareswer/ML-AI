@@ -27,9 +27,6 @@ class Models:
                 if kind in PUZZLES:
                     from .nets import load_net
                     self.cache[kind] = load_net(self.root / kind / "weights.pt")[0]
-                elif kind == "chess":
-                    from .games.chess_engine import load
-                    self.cache[kind] = load(self.root / "chess" / "weights.pt")
                 elif kind == "checkers":
                     from .games.checkers import load
                     self.cache[kind] = load(self.root / "checkers" / "weights.pt")
@@ -44,8 +41,7 @@ class Models:
             return self.cache[kind]
 
     def example(self, kind, index=None):
-        name = {"chess": "chess/test.jsonl", "chess_daily": "chess/daily.jsonl",
-                "pinpoint": "pinpoint/handwritten.jsonl"}.get(kind, f"{kind}/test.jsonl")
+        name = {"pinpoint": "pinpoint/handwritten.jsonl"}.get(kind, f"{kind}/test.jsonl")
         lines = (self.tests / name).read_text().splitlines()
         i = random.randrange(len(lines)) if index is None else int(index) % len(lines)
         return {"index": i, "row": json.loads(lines[i])}
@@ -76,43 +72,6 @@ def handle(models, path, payload):
         if row["kind"] == "wend" and result["answer"]:
             result["words"] = [puzzle.word([tuple(c) for c in p]) for p in result["answer"]]
         return result
-    if path == "/api/chess/solve":
-        import chess
-        from .games.chess_engine import make_player, solve_puzzle
-        mode = payload.get("mode", "neural")
-        if mode not in ("neural", "search", "classic"):
-            raise ValueError("unknown mode")
-        row = payload["puzzle"]
-        player = make_player(mode, models.get("chess") if mode != "classic" else None, budget=6000, depth=3)
-        ok, played = solve_puzzle(row, player)
-        board = chess.Board(row["FEN"])
-        line = row["Moves"].split()
-        board.push_uci(line[0])
-        return {"solved": ok, "played": played, "solution": line[1:], "start_fen": board.fen(), "mode": mode}
-    if path == "/api/chess/game":
-        import chess
-        from .games.chess_engine import make_player, play_game
-        rng = random.Random(payload.get("seed", 0))
-        opp = payload.get("opponent", "classic")
-        if opp not in ("classic", "random"):
-            raise ValueError("unknown opponent")
-        board, opening = chess.Board(), []
-        for _ in range(2):  # two random opening plies so games differ
-            m = rng.choice(list(board.legal_moves))
-            opening.append(m.uci())
-            board.push(m)
-        # small budgets keep a full game near a minute on two CPUs
-        white = make_player("search", models.get("chess"), budget=600, depth=2)
-        black = make_player(opp, None, budget=600, depth=2, rng=rng)
-        result, end, how = play_game(white, black, max_plies=120, opening=opening)
-        replay, fens, sans = chess.Board(), [chess.STARTING_FEN], []
-        for m in end.move_stack:
-            sans.append(replay.san(m))
-            replay.push(m)
-            fens.append(replay.fen())
-        return {"result": result, "termination": how, "fens": fens, "sans": sans,
-                "moves": [m.uci() for m in end.move_stack],
-                "white": "trained network + search", "black": "classical search (no network)" if opp == "classic" else "random mover"}
     if path == "/api/checkers/game":
         from .games import checkers as ck
         rng = random.Random(payload.get("seed", 0))
@@ -136,14 +95,6 @@ def handle(models, path, payload):
             from_json(out["puzzle"])  # raises ValueError if the read grid is not a valid puzzle
         out.pop("quad", None)
         return out
-    if path == "/api/chess/best":
-        import chess
-        from .games.chess_engine import Searcher
-        board = chess.Board(payload["fen"])
-        if not board.is_valid():
-            raise ValueError("the board read from the image is not a legal chess position")
-        move = Searcher(models.get("chess"), 8000, 3).choose(board)
-        return {"uci": move.uci(), "san": board.san(move), "fen": board.fen()}
     if path == "/api/checkers/best":
         import numpy as np
         from .games import checkers as ck
