@@ -59,11 +59,11 @@ def handle(models, path, payload):
             raise ValueError("unknown mode")
         puzzle = from_json(row)
         net = None if mode == "exact" else models.get(row["kind"])
-        result = solve(puzzle, net, mode, budget=4000)
+        result = solve(puzzle, net, mode, budget=4000, frames=400)
         if row["kind"] == "wend" and not result["solved"] and not row.get("extended"):
             # no split in the 12,000 common words: retry once with the larger dictionary ("compile")
             puzzle = from_json({**row, "extended": True})
-            result = {**solve(puzzle, net, mode, budget=4000), "extended_dictionary": True}
+            result = {**solve(puzzle, net, mode, budget=4000, frames=400), "extended_dictionary": True}
         if row["kind"] == "wend" and result["solved"] and puzzle.lengths is None:
             # no word lengths (screenshot): several splits can be valid; show the most natural one
             splits, count = puzzle.natural_splits()
@@ -172,6 +172,10 @@ def serve(root="artifacts/arena", port=7861, tests="benchmarks/arena", host="127
                 self.send(404, {"error": "not found"})
             except (ValueError, TypeError) as e:
                 self.send(400, {"error": str(e)})
+            except Exception as e:  # answer in JSON instead of dropping the connection
+                import traceback
+                traceback.print_exc()
+                self.send(500, {"error": f"server error: {type(e).__name__}"})
 
     server = ThreadingHTTPServer((host, port), Handler)
     print(f"arena UI on http://{host}:{port}", flush=True)

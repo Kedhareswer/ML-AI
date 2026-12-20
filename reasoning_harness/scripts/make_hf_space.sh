@@ -1,6 +1,7 @@
 #!/bin/sh
 # Assemble a Hugging Face Space folder with only what the app needs at runtime.
 # usage: scripts/make_hf_space.sh [output_dir]   (run from reasoning_harness/)
+# then: python scripts/sync_hf_space.py [output_dir] --apply   (uploads every changed file in one commit)
 set -e
 out=${1:-build/hf-space}
 rm -rf "$out"
