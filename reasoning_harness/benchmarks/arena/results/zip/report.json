@@ -4,8 +4,8 @@
   "run": "artifacts/arena/zip",
   "model": {
     "kind": "zip",
-    "trained_steps": 2000,
-    "train_puzzles": 2000,
+    "trained_steps": 3000,
+    "train_puzzles": 12800,
     "seed": 0
   },
   "parameters": 427713,
@@ -14,17 +14,17 @@
   "summary": {
     "neural:trained": {
       "description": "Network picks every move, rules block illegal moves, no backtracking",
-      "solved": 211,
+      "solved": 231,
       "total": 300,
-      "rate": 70.33,
+      "rate": 77.0,
       "wilson95": [
-        64.93,
-        75.22
+        71.91,
+        81.4
       ],
-      "mean_expanded_states": 36.1,
+      "mean_expanded_states": 37.88,
       "budget_exhausted": 0,
-      "p50_ms": 127.87,
-      "p95_ms": 195.15
+      "p50_ms": 68.52,
+      "p95_ms": 93.62
     },
     "neural:untrained": {
       "description": "Same, random-initialised network (control)",
@@ -37,8 +37,8 @@
       ],
       "mean_expanded_states": 9.84,
       "budget_exhausted": 0,
-      "p50_ms": 30.6,
-      "p95_ms": 80.62
+      "p50_ms": 18.48,
+      "p95_ms": 43.46
     },
     "search:trained": {
       "description": "Backtracking ordered by the trained network",
@@ -49,10 +49,10 @@
         98.74,
         100.0
       ],
-      "mean_expanded_states": 53.26,
+      "mean_expanded_states": 51.25,
       "budget_exhausted": 0,
-      "p50_ms": 155.56,
-      "p95_ms": 375.88
+      "p50_ms": 96.09,
+      "p95_ms": 190.2
     },
     "search:untrained": {
       "description": "Backtracking ordered by a random network (control)",
@@ -65,8 +65,8 @@
       ],
       "mean_expanded_states": 117.21,
       "budget_exhausted": 0,
-      "p50_ms": 278.77,
-      "p95_ms": 985.09
+      "p50_ms": 154.75,
+      "p95_ms": 601.76
     },
     "exact:none": {
       "description": "Classical backtracking, no network (baseline)",
@@ -79,25 +79,25 @@
       ],
       "mean_expanded_states": 105.26,
       "budget_exhausted": 0,
-      "p50_ms": 8.55,
-      "p95_ms": 37.67
+      "p50_ms": 5.14,
+      "p95_ms": 24.55
     }
   },
   "by_group": {
     "6x6": {
       "neural:trained": {
         "description": "Network picks every move, rules block illegal moves, no backtracking",
-        "solved": 95,
+        "solved": 104,
         "total": 131,
-        "rate": 72.52,
+        "rate": 79.39,
         "wilson95": [
-          64.32,
-          79.44
+          71.67,
+          85.43
         ],
-        "mean_expanded_states": 30.51,
+        "mean_expanded_states": 31.86,
         "budget_exhausted": 0,
-        "p50_ms": 104.57,
-        "p95_ms": 165.08
+        "p50_ms": 66.34,
+        "p95_ms": 69.03
       },
       "neural:untrained": {
         "description": "Same, random-initialised network (control)",
@@ -110,8 +110,8 @@
         ],
         "mean_expanded_states": 8.99,
         "budget_exhausted": 0,
-        "p50_ms": 30.05,
-        "p95_ms": 71.72
+        "p50_ms": 17.07,
+        "p95_ms": 40.67
       },
       "search:trained": {
         "description": "Backtracking ordered by the trained network",
@@ -122,10 +122,10 @@
           97.15,
           100.0
         ],
-        "mean_expanded_states": 41.72,
+        "mean_expanded_states": 41.32,
         "budget_exhausted": 0,
-        "p50_ms": 124.32,
-        "p95_ms": 232.96
+        "p50_ms": 69.04,
+        "p95_ms": 142.24
       },
       "search:untrained": {
         "description": "Backtracking ordered by a random network (control)",
@@ -138,8 +138,8 @@
         ],
         "mean_expanded_states": 85.63,
         "budget_exhausted": 0,
-        "p50_ms": 195.86,
-        "p95_ms": 620.4
+        "p50_ms": 104.96,
+        "p95_ms": 374.58
       },
       "exact:none": {
         "description": "Classical backtracking, no network (baseline)",
@@ -152,24 +152,24 @@
         ],
         "mean_expanded_states": 71.23,
         "budget_exhausted": 0,
-        "p50_ms": 5.01,
-        "p95_ms": 19.34
+        "p50_ms": 2.84,
+        "p95_ms": 10.41
       }
     },
     "7x7": {
       "neural:trained": {
         "description": "Network picks every move, rules block illegal moves, no backtracking",
-        "solved": 116,
+        "solved": 127,
         "total": 169,
-        "rate": 68.64,
+        "rate": 75.15,
         "wilson95": [
-          61.3,
-          75.15
+          68.12,
+          81.06
         ],
-        "mean_expanded_states": 40.44,
+        "mean_expanded_states": 42.55,
         "budget_exhausted": 0,
-        "p50_ms": 146.15,
-        "p95_ms": 211.17
+        "p50_ms": 90.99,
+        "p95_ms": 95.0
       },
       "neural:untrained": {
         "description": "Same, random-initialised network (control)",
@@ -182,8 +182,8 @@
         ],
         "mean_expanded_states": 10.5,
         "budget_exhausted": 0,
-        "p50_ms": 31.9,
-        "p95_ms": 84.47
+        "p50_ms": 19.12,
+        "p95_ms": 45.39
       },
       "search:trained": {
         "description": "Backtracking ordered by the trained network",
@@ -194,10 +194,10 @@
           97.78,
           100
         ],
-        "mean_expanded_states": 62.21,
+        "mean_expanded_states": 58.95,
         "budget_exhausted": 0,
-        "p50_ms": 171.48,
-        "p95_ms": 430.55
+        "p50_ms": 97.48,
+        "p95_ms": 256.89
       },
       "search:untrained": {
         "description": "Backtracking ordered by a random network (control)",
@@ -210,8 +210,8 @@
         ],
         "mean_expanded_states": 141.69,
         "budget_exhausted": 0,
-        "p50_ms": 346.73,
-        "p95_ms": 1165.82
+        "p50_ms": 191.85,
+        "p95_ms": 659.94
       },
       "exact:none": {
         "description": "Classical backtracking, no network (baseline)",
@@ -224,16 +224,16 @@
         ],
         "mean_expanded_states": 131.63,
         "budget_exhausted": 0,
-        "p50_ms": 12.0,
-        "p95_ms": 52.21
+        "p50_ms": 7.28,
+        "p95_ms": 31.81
       }
     }
   },
   "environment": {
-    "torch": "2.6.0+cpu",
-    "python": "3.13.16",
+    "torch": "2.11.0+cu128",
+    "python": "3.12.13",
     "threads": 1,
     "device": "cpu",
-    "date": "2026-10-20"
+    "date": "2026-12-20"
   }
 }

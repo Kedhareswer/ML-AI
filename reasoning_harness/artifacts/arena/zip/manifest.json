@@ -1,16 +1,29 @@
 {
   "kind": "zip",
-  "steps": 2000,
+  "steps": 3000,
   "batch_size": 64,
-  "lr": 0.001,
+  "lr": 0.0003,
   "seed": 0,
-  "train_puzzles": 2000,
+  "train_puzzles": 12800,
   "bf16_autocast": true,
-  "trained_steps": 2000,
+  "trained_steps": 3000,
   "parameters": 427713,
-  "weights_bytes": 1735218,
-  "train_seconds": 377.1,
-  "torch": "2.6.0+cpu",
-  "device": "cpu",
-  "initialisation": "random (torch.manual_seed)"
+  "weights_bytes": 1735551,
+  "train_seconds": 49.8,
+  "torch": "2.11.0+cu128",
+  "device": "cuda",
+  "initialisation": "fine-tuned from the previous packaged zip network (sha256 0299ff554bd8263ae807c2e35fc63e86c055cc18dda4c4e4e6e668d5e0d4bbd1)",
+  "parent_sha256": "0299ff554bd8263ae807c2e35fc63e86c055cc18dda4c4e4e6e668d5e0d4bbd1",
+  "training_pool": "data/zip-big/train.jsonl: build_datasets.py --scale 5, plus the parent's failures repeated once",
+  "promotion": {
+    "date": "2026-12-20",
+    "held_out_500": {
+      "parent": 0.722,
+      "candidate": 0.784,
+      "wins": 54,
+      "losses": 23,
+      "p_value": 0.0005387801699960487
+    },
+    "report": "benchmarks/arena/loop/README.md"
+  }
 }

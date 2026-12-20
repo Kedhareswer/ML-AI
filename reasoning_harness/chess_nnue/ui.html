@@ -105,6 +105,7 @@
   <div class="board" id="board" role="grid" aria-label="Chess board"></div>
   <aside class="side">
     <div class="card c-about">
+      <p class="sub" id="back" hidden><a href="./">← Puzzle Arena</a></p>
       <h1>depth 5</h1>
       <p class="sub">A 4.8 MB neural network plus alpha-beta search, running on CPU. Drag a piece or click it, then click a square.</p>
       <p class="sub"><a href="https://llm-chess-agentic.vercel.app" target="_blank" rel="noopener">Play it against LLMs in LLM Chess Arena</a> · <a href="https://huggingface.co/Kedhareswer/depth-5" target="_blank" rel="noopener">model and benchmarks</a></p>
@@ -132,6 +133,8 @@
   </aside>
 </div>
 <script>
+// inside the Puzzle Arena Space this page is served at /depth5; link back to the other games
+if (location.pathname.endsWith("/depth5")) document.getElementById("back").hidden = false;
 const $ = (id) => document.getElementById(id);
 const FILES = "abcdefgh";
 const NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };

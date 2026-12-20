@@ -51,15 +51,17 @@ OpenSubtitles frequency), so real Wend puzzles with rarer words can fail.
 |---|---:|---:|---:|---:|---:|
 | Sudoku (real, Sudoku-Extreme) | 20.7% | 0.0% | 95.0%* | 100% | 687 / 544 |
 | Mini Sudoku | 99.3% | 0.7% | 100% | 100% | 23 / 23 |
-| Tango | 84.0% | 0.0% | 100% | 100% | 35 / 64 |
+| Tango | 93.0%† | 0.0% | 100% | 100% | 33 / 64 |
 | Queens | 90.3% | 0.3% | 100% | 100% | 14 / 66 |
-| Zip | 70.3% | 0.0% | 100% | 100% | 53 / 117 |
+| Zip | 77.0%† | 0.0% | 100% | 100% | 51 / 117 |
 | Patches | 72.3% | 2.3% | 100% | 100% | 9 / 14 |
 | Wend | 22.0% | 2.3% | 100% | 100% | 6.6 / 6.9 |
 | Chess, held-out Lichess puzzles | 44.0% | 0.3% | 58.7% | 52.3% (search without network) | — |
 | Chess, Lichess daily puzzles (297) | 18.2% | 0.0% | 30.0% | 22.6% (search without network) | — |
 
 \* Sudoku search uses a 2,000-state budget; 15 hard puzzles ran out of budget.
+
+† Fine-tuned on 20 December 2026 on training pools five times larger. Tango rose from 84.0% and Zip from 70.3%. See the [improvement-loop report](benchmarks/arena/loop/README.md).
 
 What this shows:
 

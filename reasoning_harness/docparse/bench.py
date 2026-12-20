@@ -8,6 +8,7 @@
    PDF's own text layer is the reference. Reading order of complex pages differs, so
    the order-free word F1 is the fairer score there.
 """
+import hashlib
 import json
 import random
 import time
@@ -40,7 +41,7 @@ def word_f1(pred, ref):
     return 2 * prec * rec / (prec + rec)
 
 
-def lines(rec, count=2000):
+def lines(rec, count=2000, failures=None):
     out = {}
     for name, split, degrade, seed in [("heldout_fonts_clean", "test", False, 7_000_001),
                                        ("heldout_fonts_degraded", "test", True, 7_000_002),
@@ -58,6 +59,13 @@ def lines(rec, count=2000):
         preds = [p for p, _ in rec.read(ims, batch=64)]
         res = summary(preds, txt)
         res["ms_per_line"] = round(1000 * (time.time() - t0) / count, 2)
+        if name == "heldout_fonts_degraded":
+            cases = hashlib.sha256(json.dumps(txt).encode())
+            for index, (image, truth, pred) in enumerate(zip(ims, txt, preds, strict=True)):
+                cases.update(image.tobytes())
+                if failures is not None and truth != pred:
+                    failures.write(json.dumps({"index": index, "truth": truth, "pred": pred}) + "\n")
+            res["cases_sha256"] = cases.hexdigest()
         res["examples"] = [{"truth": t, "pred": p} for t, p in list(zip(txt, preds))[:8]]
         out[name] = res
     # Untrained control: same architecture, random weights.
@@ -155,7 +163,8 @@ def run(model, output, line_count=2000, page_count=40, real_pages=40):
     rec = Recognizer(str(model))
     report = {"model": str(model), "parameters": sum(p.numel() for p in rec.net.parameters()),
               "weights_mb": round(Path(model).stat().st_size / 2 ** 20, 2)}
-    report["lines"] = lines(rec, line_count)
+    with (out / "failures.jsonl").open("w") as failures:
+        report["lines"] = lines(rec, line_count, failures)
     print(json.dumps({k: {m: v for m, v in r.items() if m != "examples"} for k, r in report["lines"].items()}, indent=1))
     report["pages"] = pages(rec, page_count)
     print(json.dumps(report["pages"], indent=1))
