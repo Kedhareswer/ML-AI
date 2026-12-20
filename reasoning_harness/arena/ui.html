@@ -133,7 +133,7 @@ async function newPuzzle(src){stop();mark(null);status("Loading…");$("meta").t
   const m=await api("/api/models");if(m[kind])$("meta").textContent=meta(m[kind]);
  }catch(e){status(`<span class="bad">Could not load: ${e.message}</span>`)}
 }
-function meta(m){const p=m.parameters?`${(m.parameters/1e6).toFixed(2)}M parameters`:"";return [p,m.trained_steps?`${m.trained_steps} training steps`:m.steps?`${m.steps} steps`:"",m.train_puzzles?`${m.train_puzzles.toLocaleString()} training puzzles`:"",m.train_positions?`${m.train_positions.toLocaleString()} training positions`:"",m.generations?`${m.generations} self-play generations`:"",m.corpus_words?`${(m.corpus_words/1e6).toFixed(0)}M words of training text`:"","random initialisation"].filter(Boolean).join(" · ")}
+function meta(m){const p=m.parameters?`${(m.parameters/1e6).toFixed(2)}M parameters`:"";return [p,m.trained_steps?`${m.trained_steps} training steps`:m.steps?`${m.steps} steps`:"",m.train_puzzles?`${m.train_puzzles.toLocaleString()} training puzzles`:"",m.train_positions?`${m.train_positions.toLocaleString()} training positions`:"",m.generations?`${m.generations} self-play generations`:"",m.corpus_words?`${(m.corpus_words/1e6).toFixed(0)}M words of training text`:"",/^fine-tuned/.test(m.initialisation||"")?"random initialisation, then fine-tuned":"random initialisation"].filter(Boolean).join(" · ")}
 async function solve(mode){if(busy||!row)return;busy=true;stop();mark(mode);loads++;
  const base=[["Puzzle",row._src],["Read fix",row._fixed],["Solver",MODES[mode]]];report([...base,["Result","solving…"]]);
  try{const r=await api("/api/solve",{puzzle:row,mode});
