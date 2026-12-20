@@ -20,7 +20,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:8px
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 #stage{display:flex;justify-content:center;align-items:center;min-height:420px}
 .controls button{display:block;width:100%;margin:6px 0;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px;text-align:left}
-.controls button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.controls button.on{background:color-mix(in srgb,var(--accent) 16%,var(--panel));border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.controls button .t{display:block;font-weight:600}.controls button .d{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.src{font-size:13px;color:var(--muted);margin-bottom:8px}
 .controls h3{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .status b.k{display:inline-block;min-width:62px;color:var(--muted);font-weight:500}
 .legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:13px;color:var(--muted)}
@@ -46,10 +48,10 @@ input.pin{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);
 </style>
 </head>
 <body>
-<header><h1>Puzzle Arena</h1><p>Models trained from scratch on this machine. Every answer is checked by an independent rule verifier before it is called solved.</p></header>
+<header><h1>Puzzle Arena</h1><p>Small networks we trained ourselves. A rule checker verifies every answer.</p></header>
 <nav id="tabs"></nav>
 <main>
-  <section class="card"><div id="stage"></div><div class="rules" id="rules"></div></section>
+  <section class="card"><div class="src" id="src"></div><div id="stage"></div><div class="rules" id="rules"></div></section>
   <aside class="card controls">
     <div id="buttons"></div>
     <div class="status" id="status">Pick a puzzle, then solve it.</div>
@@ -58,19 +60,24 @@ input.pin{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);
 </main>
 <script>
 const KINDS={
- sudoku:{label:"Sudoku",rules:"Real puzzle from the Sudoku-Extreme test set (not used in training). Fill 1-9 so every row, column and 3x3 box has each digit once."},
- mini_sudoku:{label:"Mini Sudoku",rules:"6x6, digits 1-6 once per row, column and 2x3 box (LinkedIn Mini Sudoku rules). Held-out generated puzzle with a unique answer."},
+ sudoku:{label:"Sudoku",rules:"From the Sudoku-Extreme test set. Fill 1-9 so every row, column and 3x3 box has each digit once."},
+ mini_sudoku:{label:"Mini Sudoku",rules:"6x6, digits 1-6 once per row, column and 2x3 box (LinkedIn Mini Sudoku rules)."},
  tango:{label:"Tango",rules:"Suns and moons: three of each per row and column, never three alike in a line; = joins equal cells, × joins different cells."},
  queens:{label:"Queens",rules:"One queen per row, column and colour region; queens may not touch, even diagonally."},
  zip:{label:"Zip",rules:"Draw one path through every cell, visiting the numbers in order. Thick bars are walls."},
  patches:{label:"Patches",rules:"Cut the grid into rectangles, one clue each. The number is the area; ■ square, ▬ wide, ▮ tall, ✱ any."},
  wend:{label:"Wend",rules:"Split the letters into hidden words. Words bend through tiles that touch up/down/left/right, every tile used once; dark tiles are walls."},
- chess:{label:"Chess puzzles",rules:"Real Lichess puzzle from games never used in training. Find the winning line; any mating move is accepted."},
+ chess:{label:"Chess puzzles",rules:"Find the winning line. Any mating move counts."},
  checkers:{label:"Checkers",rules:"American checkers. The trained network plays Black (bottom, dark pieces) against an engine playing Red (top). Captures are compulsory."},
  pinpoint:{label:"Pinpoint",rules:"Five clues share one linking word: a category (mercury, venus → planet), a phrase (poker, baby → face: poker face, baby face) or a compound (butter, dragon → fly: butterfly). After each clue the model guesses that word, using links counted in Wikipedia text, and shows why it fits each clue. Measured: right about a third of the time on handwritten puzzles, much less on abstract categories."}
 };
-const MODES={neural:"Network only (one pass, no backtracking)",search:"Network + backtracking search",exact:"Classical solver (no network)"};
-const CHESS_MODES={neural:"Network only (policy, no search)",search:"Network + alpha-beta search",classic:"Classical alpha-beta search (no network)"};
+// t: button title, d: one-line description; ours:false marks the baseline shown only for comparison
+const MODES={neural:{t:"Our network alone",d:"Fills one cell at a time with no undo, so one wrong guess fails the puzzle.",ours:true},
+ search:{t:"Our network + search",d:"The network ranks the moves; the search backs up when a guess goes wrong.",ours:true},
+ exact:{t:"Classical solver",d:"No AI: plain backtracking. Not ours, shown so you can compare.",ours:false}};
+const CHESS_MODES={neural:{t:"Our network alone",d:"Plays the move the network likes best, with no look-ahead.",ours:true},
+ search:{t:"Our network + search",d:"The network guides an alpha-beta search a few moves deep.",ours:true},
+ classic:{t:"Classical search",d:"No AI: alpha-beta with material counting. Not ours, shown so you can compare.",ours:false}};
 let kind="sudoku",row=null,busy=false,timer=null;
 const $=id=>document.getElementById(id);
 const tabs=$("tabs");
@@ -79,7 +86,7 @@ for(const k in KINDS){const b=document.createElement("button");b.textContent=KIN
 async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 function status(html){$("status").innerHTML=html}
 // one labelled block: where the puzzle came from, who answered, and the outcome
-function report(rows){status(rows.filter(r=>r&&r[1]!==undefined&&r[1]!=="").map(([k,v])=>`<div><b class="k">${k}</b> ${v}</div>`).join(""))}
+function report(rows){rows=rows.filter(r=>r&&r[1]!==undefined&&r[1]!=="");status(rows.length===1&&rows[0][0]==="Result"?rows[0][1]:rows.map(([k,v])=>`<div><b class="k">${k}</b> ${v}</div>`).join(""))}
 function stop(){if(timer){clearInterval(timer);timer=null}}
 // highlight the button whose action produced what is on screen
 function mark(id){for(const b of $("buttons").querySelectorAll("button[data-id]"))b.classList.toggle("on",b.dataset.id===id)}
@@ -87,19 +94,20 @@ async function select(k){stop();busy=false;kind=k;for(const b of tabs.children)b
 function buttons(){
  const B=$("buttons");B.innerHTML="";
  const head=t=>B.appendChild(el("h3","",t));
- const add=(t,f,id)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;if(id)b.dataset.id=id;B.appendChild(b)};
+ const add=(t,f,id)=>{const b=document.createElement("button");if(t.t){b.append(el("span","t",t.t),el("span","d",t.d))}else b.textContent=t;b.onclick=f;if(id)b.dataset.id=id;B.appendChild(b)};
+ const solvers=(modes,f)=>{head("2 · Solve it");for(const m in modes){if(!modes[m].ours)head("Compare with");add(modes[m],()=>f(m),m)}};
  if(kind==="checkers"){head("Watch a full game");add("Network vs material engine",()=>game("material"),"g-material");add("Network vs random mover",()=>game("random"),"g-random");head("Or find the best move in a screenshot");uploader(B);return}
  if(kind==="pinpoint"){head("Puzzle");add("New example",()=>newPuzzle());head("Model");add("Reveal clues one by one and guess",()=>pinpoint(false),"pp");
    const box=document.createElement("div");box.innerHTML='<div class="meta">Or type your own clues:</div>'+[1,2,3,4,5].map(i=>`<input class="pin" id="pin${i}" placeholder="clue ${i}">`).join("")+'';B.appendChild(box);add("Guess my clues",()=>pinpoint(true),"pp-own");return}
- head("1 · Pick a puzzle");add("New held-out puzzle",()=>newPuzzle());
- if(kind==="chess"){add("Lichess daily puzzle",()=>newPuzzle("chess_daily"));uploader(B);head("2 · Choose who solves it");for(const m in CHESS_MODES)add(CHESS_MODES[m],()=>chessSolve(m),m);
+ head("1 · Pick a puzzle");add("New puzzle",()=>newPuzzle());
+ if(kind==="chess"){add("Lichess daily puzzle",()=>newPuzzle("chess_daily"));uploader(B);solvers(CHESS_MODES,chessSolve);
    head("Or watch a full game");add("Network (White) vs classical search",()=>chessGame("classic"),"g-classic");add("Network (White) vs random mover",()=>chessGame("random"),"g-random");return}
- uploader(B);head("2 · Choose who solves it");for(const m in MODES)add(MODES[m],()=>solve(m),m);
+ uploader(B);solvers(MODES,solve);
 }
 function uploader(B){
  const d=el("div","upload");
  const side=kind==="chess"?'<select id="tomove"><option value="w">White to move</option><option value="b">Black to move</option></select>':kind==="checkers"?'<select id="tomove"><option value="dark">Dark to move</option><option value="light">Light to move</option></select>':"";
- d.innerHTML=`<label class="drop">📷 Solve from a screenshot<input type="file" id="imgfile" accept="image/*"></label>${side}<div class="meta">…or paste an image (Ctrl+V)</div>`;
+ d.innerHTML=`<label class="drop">Or use a screenshot<input type="file" id="imgfile" accept="image/*"></label>${side}<div class="meta">You can also paste one with Ctrl+V.</div>`;
  B.appendChild(d);d.querySelector("#imgfile").onchange=e=>{if(e.target.files[0])fromImage(e.target.files[0])};
 }
 document.addEventListener("paste",e=>{for(const it of e.clipboardData.items)if(it.type.startsWith("image/")){fromImage(it.getAsFile());break}});
@@ -111,34 +119,33 @@ async function fromImage(file){if(busy||kind==="pinpoint")return;stop();mark(nul
   const warn=!r.consistent?' <span class="bad">the reading is not a valid puzzle: check the board below against your image</span>':r.low_confidence?' · some cells were uncertain, so compare the board with your image':"";
   const src=`your screenshot (${r.n}×${r.n}, lowest cell confidence ${(100*r.confidence).toFixed(0)}%)${warn}`;
   const fixed=r.corrections&&r.corrections.length?`${r.corrections.length} unsure cell${r.corrections.length>1?"s":""} changed so the puzzle has a solution: ${r.corrections.map(c=>c.cell).join(", ")}`:"";
-  if(kind==="chess"){row={FEN:r.fen,_start:r.fen,Moves:"",_src:src};drawChess(fenBoard(r.fen));report([["Puzzle",src],["Solver",CHESS_MODES.search],["Result","thinking…"]]);
+  if(kind==="chess"){row={FEN:r.fen,_start:r.fen,Moves:"",_src:src};drawChess(fenBoard(r.fen));report([["Puzzle",src],["Result","thinking…"]]);
    const b=await api("/api/chess/best",{fen:r.fen});const after=applyMove(fenBoard(r.fen),b.uci);mark("search");
-   drawChess(after,[sq(b.uci.slice(0,2)),sq(b.uci.slice(2,4))]);report([["Puzzle",src],["Solver",CHESS_MODES.search],["Answer",`best move <b>${b.san}</b>`],["FEN",`<span class="meta">${r.fen}</span>`]]);return}
+   drawChess(after,[sq(b.uci.slice(0,2)),sq(b.uci.slice(2,4))]);report([["Puzzle",src],["Answer",`best move <b>${b.san}</b>`],["FEN",`<span class="meta">${r.fen}</span>`]]);return}
   if(kind==="checkers"){drawCheckers(r.board);report([["Position",src],["Solver","Network + 4-ply search"],["Result","thinking…"]]);
    const b=await api("/api/checkers/best",{board:r.board,to_move:tm});
    if(!b.move){report([["Position",src],["Result",b.message]]);return}
    const names=b.move.map(([a,c])=>"abcdefgh"[c]+(8-a));
    setTimeout(()=>drawCheckers(b.after),900);report([["Position",src],["Solver","Network + 4-ply search"],["Answer",`best move <b>${names.join(b.captures?"x":"-")}</b>`]]);return}
-  row=r.puzzle;row._src=src;row._fixed=fixed;draw(row,null,0);
+  row=r.puzzle;row._src=src;row._fixed=fixed;$("src").textContent="From your screenshot";draw(row,null,0);
   await solve("search");
  }catch(e){status(`<span class="bad">Could not read this image: ${e.message}</span>`)}}
 let loads=0;
-async function newPuzzle(src){stop();mark(null);status("Loading…");$("meta").textContent="";const my=++loads;
+async function newPuzzle(src){stop();mark(null);status("Loading…");$("meta").textContent="";$("src").textContent="";const my=++loads;
  try{
   if(kind==="checkers"){row=null;drawCheckers(START);report([["Network","Black (bottom, dark pieces)"],["Opponent","Red (top), chosen with the buttons"],["Result","press a button to watch a full game"]])}
   else{const j=await api(`/api/example?kind=${src||kind}`);if(my!==loads)return;row=j.row;  // a newer load or tab switch won
-   if(kind==="chess"){row._src=`Lichess puzzle ${row.PuzzleId} (rating ${row.Rating})${src?" · Lichess daily puzzle":", never used in training"}`;drawChess(fenBoard(startFen(row)),null);report([["Puzzle",row._src],["To move",`${turnOf(startFen(row))} (the solver plays this side)`],["Result","choose who solves it"]])}
+   if(kind==="chess"){row._src=`Lichess puzzle ${row.PuzzleId} · rating ${row.Rating}${src?" · daily puzzle":" · held out from training"}`;drawChess(fenBoard(startFen(row)),null);$("src").textContent=row._src;status(`${turnOf(startFen(row))} to move. Choose a solver.`)}
    else if(kind==="pinpoint"){drawPin(row.clues.map(c=>({c,g:[]})),row.answer,0);report([["Puzzle",`example #${j.index}`],["Result","press “Reveal clues one by one and guess”"]])}
-   else{row._src=`held-out ${KINDS[kind].label} puzzle #${j.index} (never used in training)`;draw(row,null,0);report([["Puzzle",row._src],["Result","choose who solves it"]])}}
+   else{row._src=`${KINDS[kind].label} puzzle #${j.index} · held out from training`;$("src").textContent=row._src;draw(row,null,0);status("Choose a solver.")}}
   const m=await api("/api/models");if(m[kind])$("meta").textContent=meta(m[kind]);
  }catch(e){status(`<span class="bad">Could not load: ${e.message}</span>`)}
 }
-function meta(m){const p=m.parameters?`${(m.parameters/1e6).toFixed(2)}M parameters`:"";return [p,m.trained_steps?`${m.trained_steps} training steps`:m.steps?`${m.steps} steps`:"",m.train_puzzles?`${m.train_puzzles.toLocaleString()} training puzzles`:"",m.train_positions?`${m.train_positions.toLocaleString()} training positions`:"",m.generations?`${m.generations} self-play generations`:"",m.corpus_words?`${(m.corpus_words/1e6).toFixed(0)}M words of training text`:"",/^fine-tuned/.test(m.initialisation||"")?"random initialisation, then fine-tuned":"random initialisation"].filter(Boolean).join(" · ")}
+function meta(m){const p=m.parameters?`${(m.parameters/1e6).toFixed(2)}M parameters`:"";return "Our network: "+[p,m.trained_steps?`${m.trained_steps.toLocaleString()} training steps`:m.steps?`${m.steps} steps`:"",m.train_puzzles?`${m.train_puzzles.toLocaleString()} training puzzles`:"",m.train_positions?`${m.train_positions.toLocaleString()} training positions`:"",m.generations?`${m.generations} self-play generations`:"",m.corpus_words?`${(m.corpus_words/1e6).toFixed(0)}M words of training text`:"",/^fine-tuned/.test(m.initialisation||"")?"trained from scratch, then fine-tuned":"trained from scratch"].filter(Boolean).join(" · ")}
 async function solve(mode){if(busy||!row)return;busy=true;stop();mark(mode);loads++;
- const base=[["Puzzle",row._src],["Read fix",row._fixed],["Solver",MODES[mode]]];report([...base,["Result","solving…"]]);
+ const base=row._fixed!==undefined?[["Puzzle",row._src],["Read fix",row._fixed]]:[];report([...base,["Result","solving…"]]);
  try{const r=await api("/api/solve",{puzzle:row,mode});
-  report([...base,["Result",r.solved?'<span class="ok">✓ solved</span> · the answer obeys every rule (independent checker)':'<span class="bad">✗ not solved</span>'+(row._fixed!==undefined&&r.expanded_states===0?" · the board as read has no solution, so part of the reading is wrong; compare it with your image":mode==="neural"?" · one pass without backtracking often fails; try “Network + backtracking”":"")],
-   ["Work",`${r.expanded_states} states · ${r.ms} ms`],["Words",r.words?`<b>${r.words.join(", ")}</b>`:""],
+  report([...base,["Result",(r.solved?'<span class="ok">✓ Solved</span>':'<span class="bad">✗ Not solved</span>')+` · ${r.expanded_states.toLocaleString()} steps · ${Math.round(r.ms)} ms`+(r.solved?"":row._fixed!==undefined&&r.expanded_states===0?"<br>The board as read has no solution, so part of the reading is wrong. Compare it with your image.":mode==="neural"?"<br>Without undo, one wrong guess ends the attempt. Try “Our network + search”.":"")],["Words",r.words?`<b>${r.words.join(", ")}</b>`:""],
    ["Split",r.valid_splits>1?`${r.valid_splits} splits are valid without word lengths; showing the one with the fewest, most common words (the solver's own: ${r.solver_words.join(", ")})`:""],
    ["Dictionary",r.extended_dictionary?"no split in the 12,000 common words, so it retried with 20,261 words":""]]);
   animate(r);
@@ -204,13 +211,13 @@ function drawChess(b,hl,flip){const st=$("stage");st.innerHTML="";st.style.flexD
  for(let i=0;i<64;i++){let r=Math.floor(i/8),c=i%8;if(black){r=7-r;c=7-c}const d=el("div","cell");d.style.background=(r+c)%2?"#b58863":"#f0d9b5";d.style.fontSize=`${z*.78}px`;d.style.color="#111";const p=b[r][c];if(p){d.textContent=GLYPH[p];d.style.color=p===p.toUpperCase()?"#fff":"#111";d.style.textShadow=p===p.toUpperCase()?"0 0 2px #000,0 0 1px #000":"none"}
   if(hl&&hl.some(([a,bb])=>a===r&&bb===c))d.style.boxShadow="inset 0 0 0 4px rgba(47,111,222,.85)";g.appendChild(d)}st.appendChild(g)}
 async function chessSolve(mode){if(busy||!row||!row.Moves)return;busy=true;stop();mark(mode);
- const base=[["Puzzle",row._src],["Solver",CHESS_MODES[mode]]];report([...base,["Result","thinking…"]]);
+ const base=[];report([["Result","thinking…"]]);
  try{const r=await api("/api/chess/solve",{puzzle:row,mode});row._start=r.start_fen;
   let b=fenBoard(r.start_fen);
   // rebuild alternating line: solver move, then the puzzle's reply
   const line=[];let si=0;for(let i=0;i<r.solution.length;i++){if(i%2===0){const u=r.played[si++];if(!u)break;line.push(u);if(u!==r.solution[i])break}else line.push(r.solution[i])}
   let i=0;drawChess(b);timer=setInterval(()=>{if(i>=line.length){stop();return}const u=line[i++];b=applyMove(b,u);drawChess(b,[sq(u.slice(0,2)),sq(u.slice(2,4))])},900);
-  report([...base,["Result",r.solved?'<span class="ok">✓ solved</span> · every move matches the Lichess solution (any mate counts)':'<span class="bad">✗ missed</span> · the board replays the solver’s moves up to the first wrong one'],
+  report([...base,["Result",r.solved?'<span class="ok">✓ Solved</span>':'<span class="bad">✗ Missed</span> · the board replays the moves up to the first wrong one'],
    ["Played",r.played.join(" ")],["Solution",r.solution.filter((_,i)=>i%2===0).join(" ")]]);
  }catch(e){status(`<span class="bad">${e.message}</span>`)}busy=false}
 async function chessGame(opp){if(busy)return;busy=true;stop();mark("g-"+opp);row=null;drawChess(fenBoard("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w"));
