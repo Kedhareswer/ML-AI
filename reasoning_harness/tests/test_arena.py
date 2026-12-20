@@ -117,6 +117,31 @@ class SolverTests(unittest.TestCase):
         self.assertTrue(torch.all(out[0, :, puzzle.n:, :] == net.head.bias[:, None, None]))
 
 
+class ReplayTests(unittest.TestCase):
+    def test_replay_shows_undos_and_ends_on_the_answer(self):
+        # an untrained network orders moves badly, so the search has to back up
+        undone = 0
+        for kind in ("mini_sudoku", "queens", "zip", "patches"):
+            puzzle, _ = GENERATORS[kind](7)
+            torch.manual_seed(0)
+            net = GridNet(puzzle.in_ch, puzzle.out_ch, 16, 1).eval()
+            r = solve(puzzle, net, "search", budget=20_000, frames=50)
+            undone += r["undone"]
+            self.assertTrue(r["solved"], kind)
+            self.assertLessEqual(len(r["frames"]), 50)
+            self.assertEqual(r["frames"][-1]["view"], r["answer"], kind)
+            self.assertLessEqual(sum(f["op"] == "+" for f in r["frames"]), r["placed"])
+            json.dumps(r["frames"])
+        self.assertGreater(undone, 0)
+
+    def test_greedy_replay_keeps_the_moves_of_a_failed_attempt(self):
+        puzzle, _ = GENERATORS["mini_sudoku"](3)
+        torch.manual_seed(0)
+        r = solve(puzzle, GridNet(puzzle.in_ch, puzzle.out_ch, 16, 1).eval(), "neural", frames=400)
+        self.assertEqual(len(r["frames"]), r["placed"])
+        self.assertEqual(r["undone"], 0)
+
+
 class GameTests(unittest.TestCase):
     def test_checkers_forced_capture_and_crowning(self):
         from arena.games import checkers as ck

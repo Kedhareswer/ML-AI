@@ -35,6 +35,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:8px
 .board{position:relative;display:grid;border:3px solid var(--ink);background:var(--line);gap:1px;user-select:none}
 .cell{background:var(--cell);display:flex;align-items:center;justify-content:center;font-weight:600;position:relative}
 .given{color:var(--given)}.filled{color:var(--fill)}
+.cell.wrong{color:#e5484d!important;background:color-mix(in srgb,#e5484d 18%,var(--cell))}
+.board.undo{outline:3px solid #e8962e;outline-offset:2px}
 svg.over{position:absolute;inset:0;pointer-events:none}
 .rules{font-size:13px;color:var(--muted);margin-top:8px}
 .pp{display:flex;flex-direction:column;gap:8px;width:100%;max-width:520px}
@@ -80,7 +82,7 @@ const $=id=>document.getElementById(id);
 const tabs=$("tabs");
 for(const k in KINDS){const b=document.createElement("button");b.textContent=KINDS[k].label;b.dataset.k=k;b.onclick=()=>select(k);tabs.appendChild(b)}
 {const b=document.createElement("button");b.textContent="Chess";b.onclick=()=>location.href="depth5";tabs.appendChild(b)}
-async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});let j;try{j=await r.json()}catch{throw new Error(`the server did not answer (HTTP ${r.status}); try again in a moment`)}if(!r.ok)throw new Error(j.error||r.status);return j}
 function status(html){$("status").innerHTML=html}
 // one labelled block: where the puzzle came from, who answered, and the outcome
 function report(rows){rows=rows.filter(r=>r&&r[1]!==undefined&&r[1]!=="");status(rows.length===1&&rows[0][0]==="Result"?rows[0][1]:rows.map(([k,v])=>`<div><b class="k">${k}</b> ${v}</div>`).join(""))}
@@ -119,7 +121,7 @@ async function fromImage(file){if(busy||kind==="pinpoint")return;stop();mark(nul
    if(!b.move){report([["Position",src],["Result",b.message]]);return}
    const names=b.move.map(([a,c])=>"abcdefgh"[c]+(8-a));
    setTimeout(()=>drawCheckers(b.after),900);report([["Position",src],["Solver","CheckerNet + 4-ply search"],["Answer",`best move <b>${names.join(b.captures?"x":"-")}</b>`]]);return}
-  row=r.puzzle;row._src=src;row._fixed=fixed;$("src").textContent="From your screenshot";draw(row,null,0);
+  row=r.puzzle;row._src=src;row._fixed=fixed;$("src").textContent="From your screenshot";draw(row,null);
   await solve("search");
  }catch(e){status(`<span class="bad">Could not read this image: ${e.message}</span>`)}}
 let loads=0;
@@ -128,25 +130,40 @@ async function newPuzzle(){stop();mark(null);status("Loading…");$("meta").text
   if(kind==="checkers"){row=null;drawCheckers(START);report([["CheckerNet","Black (bottom, dark pieces)"],["Opponent","Red (top), chosen with the buttons"],["Result","press a button to watch a full game"]])}
   else{const j=await api(`/api/example?kind=${kind}`);if(my!==loads)return;row=j.row;  // a newer load or tab switch won
    if(kind==="pinpoint"){drawPin(row.clues.map(c=>({c,g:[]})),row.answer,0);report([["Puzzle",`example #${j.index}`],["Result","press “LinkGuesser: reveal clues one by one”"]])}
-   else{row._src=`${KINDS[kind].label} puzzle #${j.index} · held out from training`;$("src").textContent=row._src;draw(row,null,0);status("Choose a solver.")}}
+   else{row._src=`${KINDS[kind].label} puzzle #${j.index} · held out from training`;$("src").textContent=row._src;draw(row,null);status("Choose a solver.")}}
   const m=await api("/api/models");if(m[kind])$("meta").textContent=meta(m[kind]);
  }catch(e){status(`<span class="bad">Could not load: ${e.message}</span>`)}
 }
 function meta(m){const p=m.parameters?`${(m.parameters/1e6).toFixed(2)}M parameters`:"";return NAME(kind)+": "+[p,m.trained_steps?`${m.trained_steps.toLocaleString()} training steps`:m.steps?`${m.steps} steps`:"",m.train_puzzles?`${m.train_puzzles.toLocaleString()} training puzzles`:"",m.train_positions?`${m.train_positions.toLocaleString()} training positions`:"",m.generations?`${m.generations} self-play generations`:"",m.corpus_words?`${(m.corpus_words/1e6).toFixed(0)}M words of training text`:"",/^fine-tuned/.test(m.initialisation||"")?"trained from scratch, then fine-tuned":"trained from scratch"].filter(Boolean).join(" · ")}
 async function solve(mode){if(busy||!row)return;busy=true;stop();mark(mode);loads++;
- const base=row._fixed!==undefined?[["Puzzle",row._src],["Read fix",row._fixed]]:[];report([...base,["Result","solving…"]]);
- try{const r=await api("/api/solve",{puzzle:row,mode});
-  report([...base,["Result",(r.solved?'<span class="ok">✓ Solved</span>':'<span class="bad">✗ Not solved</span>')+` · ${r.expanded_states.toLocaleString()} steps · ${Math.round(r.ms)} ms`+(r.solved?"":row._fixed!==undefined&&r.expanded_states===0?"<br>The board as read has no solution, so part of the reading is wrong. Compare it with your image.":mode==="neural"?"<br>Without undo, one wrong guess ends the attempt. Try “GridNet + search”.":"")],["Words",r.words?`<b>${r.words.join(", ")}</b>`:""],
+ const base=row._fixed!==undefined?[["Puzzle",row._src],["Read fix",row._fixed]]:[];report([...base,["Result","thinking…"]]);
+ try{const r=await api("/api/solve",{puzzle:row,mode});play(r,mode,base)}catch(e){status(`<span class="bad">${e.message}</span>`)}busy=false}
+// replay the solver move by move: placements, wrong guesses (red) and, with search, the undos
+function play(r,mode,base){
+ const F=r.frames||[];let i=0;stop();
+ const done=()=>{
+  const view=r.solved?r.answer:F.length?F[F.length-1].view:null;draw(row,view);
+  const moves=`${r.placed} move${r.placed===1?"":"s"}`+(r.undone?` · ${r.undone} undone`:"")+` · ${Math.round(r.ms)} ms`;
+  const wrong=!r.solved&&row.solution&&view&&wrongCount(view)>0;
+  report([...base,["Result",(r.solved?'<span class="ok">✓ Solved</span>':'<span class="bad">✗ Not solved</span>')+" · "+moves+(r.solved?"":row._fixed!==undefined&&!r.placed?"<br>The board as read has no solution, so part of the reading is wrong. Compare it with your image.":mode==="neural"?`<br>Stuck: a square has no legal move left${wrong?", because of the moves in red":""}. Without undo it cannot recover. Try “GridNet + search”.`:r.budget_exhausted?"<br>The search ran out of its move budget.":"")],
+   ["Words",r.words?`<b>${r.words.join(", ")}</b>`:""],
    ["Split",r.valid_splits>1?`${r.valid_splits} splits are valid without word lengths; showing the one with the fewest, most common words (the solver's own: ${r.solver_words.join(", ")})`:""],
-   ["Dictionary",r.extended_dictionary?"no split in the 12,000 common words, so it retried with 20,261 words":""]]);
-  animate(r);
- }catch(e){status(`<span class="bad">${e.message}</span>`)}busy=false}
-function animate(r){
- if(!r.answer){draw(row,null,0);return}
- const total=steps(r);let i=0;stop();
- timer=setInterval(()=>{i++;draw(row,r,i);if(i>=total){stop();draw(row,r,1e9)}},Math.max(25,Math.min(140,2600/total)));
+   ["Dictionary",r.extended_dictionary?"no split in the 12,000 common words, so it retried with 20,261 words":""]])};
+ if(!F.length){done();return}
+ timer=setInterval(()=>{const f=F[i++];draw(row,f.view,f.op);
+   status(`${NAME(kind)} ${f.op==="+"?"is placing moves":'<span class="bad">is undoing a wrong guess</span>'}… ${Math.round(100*i/F.length)}%`);
+   if(i>=F.length){stop();done()}},Math.max(30,Math.min(220,6000/F.length)));
 }
-function steps(r){if(kind==="zip")return r.answer.length;if(kind==="wend"||kind==="patches"||kind==="queens")return r.answer.length;return Math.max(1,r.trail.length)}
+// moves that differ from the known solution (puzzles from a screenshot have none)
+function wrongAt(view,k){const s=row.solution;if(!s||!view)return false;
+ if(kind==="sudoku"||kind==="mini_sudoku")return view[k]>0&&!row.grid[k]&&view[k]!==s[k];
+ if(kind==="tango"){const[a,b]=k;return view[a][b]>=0&&view[a][b]!==s[a][b]}
+ if(kind==="queens")return view[k]>=0&&view[k]!==s[k];
+ if(kind==="zip")return JSON.stringify(view[k])!==JSON.stringify(s[k]);
+ if(kind==="patches")return view[k]&&JSON.stringify(view[k])!==JSON.stringify(s[k]);
+ if(kind==="wend"){const key=p=>JSON.stringify([...p].map(String).sort());return !s.some(q=>key(q)===key(view[k]))}
+ return false}
+function wrongCount(view){if(kind==="tango")return view.flat().filter((_,i)=>wrongAt(view,[Math.floor(i/view.length),i%view.length])).length;return view.filter((_,k)=>wrongAt(view,k)).length}
 const S=()=>Math.min(56,Math.floor((Math.min(window.innerWidth,780)-80)/n()));
 function n(){return row.n||(row.regions?row.regions.length:row.rows?row.rows.length:9)}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
@@ -154,35 +171,35 @@ function grid(N,size){const g=el("div","board");g.style.gridTemplateColumns=`rep
 function svgOver(w,h){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","over");s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.setAttribute("width",w);s.setAttribute("height",h);return s}
 function line(s,x1,y1,x2,y2,c,w){const l=document.createElementNS(s.namespaceURI,"line");Object.entries({x1,y1,x2,y2,stroke:c,"stroke-width":w,"stroke-linecap":"round"}).forEach(([k,v])=>l.setAttribute(k,v));s.appendChild(l)}
 const PAL=["#f4c7a1","#b9d7f2","#c9e7b6","#f1b6c8","#e4d3f5","#fbe7a1","#a8e0dc","#f5c2b0","#cfd8e3","#d9c5a8","#c4e3f0","#efd0e8"];
-function draw(row,r,k){
+function draw(row,view,op){
  const st=$("stage");st.innerHTML="";const N=n(),z=S(),g=grid(N,z);const W=N*z+(N-1),pos=i=>i*(z+1)+z/2;
+ if(op==="-")g.classList.add("undo");
  const cells=[];for(let i=0;i<N*N;i++){const c=el("div","cell");c.style.fontSize=`${z*.5}px`;cells.push(c);g.appendChild(c)}
- const at=(r_,c_)=>cells[r_*N+c_];const ov=svgOver(W,W);
+ const at=(r_,c_)=>cells[r_*N+c_];const ov=svgOver(W,W);const RED="#e5484d";
  if(kind==="sudoku"||kind==="mini_sudoku"){
-  const box=kind==="sudoku"?[3,3]:[2,3];const vals=row.grid.slice();
-  if(r){for(const [[rr,cc],v] of r.trail.slice(0,k))vals[rr*N+cc]=v;if(k>=1e9&&r.answer)r.answer.forEach((v,i)=>vals[i]=v)}
-  vals.forEach((v,i)=>{const c=cells[i];c.textContent=v||"";c.classList.add(row.grid[i]?"given":"filled");const rr=Math.floor(i/N),cc=i%N;if(cc%box[1]===0&&cc)c.style.borderLeft="2px solid var(--ink)";if(rr%box[0]===0&&rr)c.style.borderTop="2px solid var(--ink)"});
+  const box=kind==="sudoku"?[3,3]:[2,3];const vals=view||row.grid;
+  vals.forEach((v,i)=>{const c=cells[i];c.textContent=v||"";c.classList.add(row.grid[i]?"given":"filled");if(view&&wrongAt(view,i))c.classList.add("wrong");const rr=Math.floor(i/N),cc=i%N;if(cc%box[1]===0&&cc)c.style.borderLeft="2px solid var(--ink)";if(rr%box[0]===0&&rr)c.style.borderTop="2px solid var(--ink)"});
  }else if(kind==="tango"){
-  const v=Array.from({length:N},()=>Array(N).fill(-1));row.givens.forEach(([a,b,x])=>v[a][b]=x);
-  if(r){for(const [[a,b],x] of r.trail.slice(0,k))v[a][b]=x;if(k>=1e9)r.answer.forEach((rw,a)=>rw.forEach((x,b)=>v[a][b]=x))}
+  const v=view||Array.from({length:N},()=>Array(N).fill(-1));if(!view)row.givens.forEach(([a,b,x])=>v[a][b]=x);
   const given=new Set(row.givens.map(([a,b])=>a*N+b));
-  for(let a=0;a<N;a++)for(let b=0;b<N;b++){const c=at(a,b);if(v[a][b]>=0){c.textContent=v[a][b]?"☾":"☀";c.style.color=v[a][b]?"#3d6fd8":"#e8962e";if(given.has(a*N+b))c.style.background="var(--bg)"}}
+  for(let a=0;a<N;a++)for(let b=0;b<N;b++){const c=at(a,b);if(given.has(a*N+b))c.style.background="var(--bg)";if(v[a][b]>=0){c.textContent=v[a][b]?"☾":"☀";c.style.color=v[a][b]?"#3d6fd8":"#e8962e";if(view&&wrongAt(view,[a,b]))c.classList.add("wrong")}}
   row.edges.forEach(([a,b,a2,b2,s])=>{const t=document.createElementNS(ov.namespaceURI,"text");t.setAttribute("x",(pos(b)+pos(b2))/2);t.setAttribute("y",(pos(a)+pos(a2))/2+5);t.setAttribute("text-anchor","middle");t.setAttribute("font-size",z*.32);t.setAttribute("font-weight","700");t.setAttribute("fill","currentColor");t.textContent=s==="="?"=":"×";ov.appendChild(t)});
  }else if(kind==="queens"){
   row.regions.forEach((rw,a)=>rw.forEach((g_,b)=>{at(a,b).style.background=PAL[g_%PAL.length];if(b+1<N&&rw[b+1]!==g_)at(a,b).style.borderRight="2px solid #333";if(a+1<N&&row.regions[a+1][b]!==g_)at(a,b).style.borderBottom="2px solid #333"}));
-  if(r&&r.answer){const order=r.trail.length?r.trail.map(([a,b])=>[a,b]):r.answer.map((c,a)=>[a,c]);order.slice(0,k>=1e9?N:k).forEach(([a,b])=>{const c=at(a,b);c.textContent="♛";c.style.color="#222"})}
+  (view||[]).forEach((b,a)=>{if(b<0)return;const c=at(a,b);c.textContent="♛";c.style.color=wrongAt(view,a)?RED:"#222"});
  }else if(kind==="zip"){
   const nums={};row.numbers.forEach(([a,b,x])=>nums[a*N+b]=x);
   for(const i in nums){const c=cells[i];const d=el("div","",nums[i]);Object.assign(d.style,{background:"#1d1f23",color:"#fff",borderRadius:"50%",width:`${z*.62}px`,height:`${z*.62}px`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:`${z*.32}px`,zIndex:2});c.appendChild(d)}
   (row.walls||[]).forEach(([a,b,a2,b2])=>{if(a===a2)line(ov,pos(b)+z/2+.5,a*(z+1),pos(b)+z/2+.5,a*(z+1)+z,"#111",5);else line(ov,b*(z+1),pos(a)+z/2+.5,b*(z+1)+z,pos(a)+z/2+.5,"#111",5)});
-  if(r&&r.answer){const p=r.answer.slice(0,Math.min(k,r.answer.length));for(let i=1;i<p.length;i++)line(ov,pos(p[i-1][1]),pos(p[i-1][0]),pos(p[i][1]),pos(p[i][0]),"#e8762e",z*.36)}
+  const p=view||[];for(let i=1;i<p.length;i++)line(ov,pos(p[i-1][1]),pos(p[i-1][0]),pos(p[i][1]),pos(p[i][0]),wrongAt(p,i)?RED:"#e8762e",z*.36);
  }else if(kind==="patches"){
   const sh={square:"■",wide:"▬",tall:"▮",any:"✱"};
-  if(r&&r.answer)r.answer.slice(0,k).forEach(([r0,c0,h,w],i)=>{for(let a=r0;a<r0+h;a++)for(let b=c0;b<c0+w;b++){const c=at(a,b);c.style.background=PAL[i%PAL.length];if(b===c0+w-1&&b+1<N)c.style.borderRight="2px solid #333";if(a===r0+h-1&&a+1<N)c.style.borderBottom="2px solid #333"}});
-  row.clues.forEach(([a,b,area,shape])=>{const c=at(a,b);c.innerHTML=`<span style="font-size:${z*.42}px">${area??""}</span><span style="font-size:${z*.26}px;margin-left:2px">${sh[shape]}</span>`;c.style.color=r&&r.answer?"#222":"var(--ink)"});
+  (view||[]).forEach((q,i)=>{if(!q)return;const[r0,c0,h,w]=q,bad=wrongAt(view,i);for(let a=r0;a<r0+h;a++)for(let b=c0;b<c0+w;b++){const c=at(a,b);c.style.background=bad?"#f3b4b4":PAL[i%PAL.length];if(b===c0+w-1&&b+1<N)c.style.borderRight="2px solid #333";if(a===r0+h-1&&a+1<N)c.style.borderBottom="2px solid #333"}});
+  const filled=new Set();(view||[]).forEach(q=>{if(q)for(let a=q[0];a<q[0]+q[2];a++)for(let b=q[1];b<q[1]+q[3];b++)filled.add(a*N+b)});
+  row.clues.forEach(([a,b,area,shape])=>{const c=at(a,b);c.innerHTML=`<span style="font-size:${z*.42}px">${area??""}</span><span style="font-size:${z*.26}px;margin-left:2px">${sh[shape]}</span>`;c.style.color=filled.has(a*N+b)?"#222":"var(--ink)"});
  }else if(kind==="wend"){
   row.rows.forEach((rw,a)=>[...rw].forEach((ch,b)=>{const c=at(a,b);if(ch==="#"){c.style.background="#3a3e45"}else c.textContent=ch.toUpperCase()}));
-  if(r&&r.answer)r.answer.slice(0,k).forEach((p,i)=>{p.forEach(([a,b])=>{at(a,b).style.background=PAL[i%PAL.length];at(a,b).style.color="#1d1f23"});for(let j=1;j<p.length;j++)line(ov,pos(p[j-1][1]),pos(p[j-1][0]),pos(p[j][1]),pos(p[j][0]),"rgba(0,0,0,.35)",4)});
+  (view||[]).forEach((p,i)=>{const bad=wrongAt(view,i);p.forEach(([a,b])=>{at(a,b).style.background=bad?"#f3b4b4":PAL[i%PAL.length];at(a,b).style.color="#1d1f23"});for(let j=1;j<p.length;j++)line(ov,pos(p[j-1][1]),pos(p[j-1][0]),pos(p[j][1]),pos(p[j][0]),"rgba(0,0,0,.35)",4)});
   const info=el("div","rules",row.lengths?`Word lengths: ${row.lengths.join(", ")}`:"Word lengths: not shown in a screenshot, so any split into dictionary words counts");st.appendChild(info);
  }
  g.appendChild(ov);st.prepend(g);
