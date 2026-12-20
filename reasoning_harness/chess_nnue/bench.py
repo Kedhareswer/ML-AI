@@ -382,9 +382,11 @@ def cmd_puzzles(args):
     if args.kagi:
         sets["kagi"] = (list(csv.DictReader(open(args.kagi, newline="")))[: args.limit], "first")
     report = {"engine": args.a, "ms_per_move": args.ms}
+    failures = []
     for name, (rows, kind) in sets.items():
         with mp.Pool(args.workers) as pool:
             res = pool.map(_puzzle, [(r, args.a, args.weights, args.ms, kind) for r in rows])
+        failures.extend({"split": name, **r} for r in res if not r["solved"])
         bands = {}
         for lo, hi in ((0, 1500), (1500, 2000), (2000, 9999)):
             sub = [r for r in res if lo <= r["rating"] < hi]
@@ -396,6 +398,9 @@ def cmd_puzzles(args):
             report[name]["glicko2"] = glicko2(res)
         print(name, report[name], flush=True)
     Path(args.out).mkdir(parents=True, exist_ok=True)
+    with (Path(args.out) / f"failures_{args.tag or args.a.replace(':', '_')}.jsonl").open("w") as output:
+        for failure in failures:
+            output.write(json.dumps(failure) + "\n")
     (Path(args.out) / f"puzzles_{args.tag or args.a.replace(':', '_')}.json").write_text(json.dumps(report, indent=1))
 
 

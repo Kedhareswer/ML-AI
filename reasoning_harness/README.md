@@ -37,7 +37,55 @@ python -m zipfile -e runs/lm-smoke/export.zip runs/lm-inference
 tinylm sample --run runs/lm-inference --prompt "the " --chars 80
 ```
 
-Each invocation needs a new `--run` directory. Training writes to `model/`, the benchmark writes to `eval/`, and a successful evaluation produces `export.zip` with native inference weights and any required configuration. Check the benchmark report for quality gates. If a stage fails, its files remain available for diagnosis. Use the project's own CLI for checkpoint resume where supported.
+Each invocation needs a fresh `--run` directory. Training writes to `model/` and evaluation writes to `eval/`. Use the project's own CLI for checkpoint resume where supported.
+
+### Compare and export candidates
+
+```sh
+model-workflow tinylm --run runs/lm-next --steps 3 --characters 128 --baseline runs/lm-smoke --target 5 --max-mb 300
+model-workflow list
+```
+
+Each evaluated run has a `workflow.json` registry entry with the run name, architecture, arguments, file hashes, benchmark identity, score and export decision. The directory tree is the registry. Keep the model manifest and evaluation report alongside the entry. From this directory, `list` shows packaged assets with their recorded scores and sizes in bytes, followed by workflow runs. Use `list --root runs` to show just those runs.
+
+The default size gate checks the inference assets and final ZIP against 300,000,000 bytes. Use `--max-mb` to set a different cap, up to 1000 for larger models such as a SmallRAG reader. Training checkpoints, runtime libraries and inference RAM are separate. A rejected run exits nonzero and retains its diagnostics. Only passing runs get `export.zip`.
+
+Set `--target` to require a minimum success fraction from 0 to 1, or a **maximum** bits per character for TinyLM. `--baseline` requires an accepted run of the same project with matching evaluation cases and blocks regressions. Ties pass. Both options are optional so smoke runs can exercise packaging. Acceptance describes the requested checks. See each project's benchmark report for its full readiness criteria.
+
+| Project | Gate metric | Diagnostics under eval/ |
+|---|---|---|
+| sys2 | Greedy solve rate | Failed maze records in `failures.jsonl` |
+| arena | Neural solve rate without backtracking | Failed puzzle records in `failures.jsonl` |
+| depth5 | Combined test and daily solve rate | Puzzle IDs in `failures_nnue_full.jsonl` |
+| docparse | Exact degraded lines on held-out fonts | Incorrect predictions in `failures.jsonl` |
+| tinylm | Test bits per character | Up to 50 highest-loss positions in `failures.jsonl` |
+| grad | Exact answer match after trimming whitespace | Missed chats and predictions in `failures.jsonl` |
+
+### Retrain Arena on hard examples
+
+After generating Queens data as described below, use the packaged network to find mistakes on the training split. The workflow checks clue overlap with the held-out data and verifies the supplied solutions. Each missed training puzzle appears once more in `retrain.jsonl` and is recorded in `corrections.jsonl`. Arena trains a fresh candidate. With `--mine-from`, export requires a strict improvement over the mining network on the same evaluation puzzles. Reserve a separate final test set for reporting after repeated tuning.
+
+```sh
+model-workflow arena --run runs/queens-next --data data/queens/train.jsonl --test data/queens/test.jsonl --mine-from artifacts/arena/queens
+```
+
+### Fine-tune a chat model with Grad
+
+Install the [Grad CLI](https://github.com/Kedhareswer/grad#train-locally) on Linux or macOS. The workflow calls `grad train --local` with the SFT recipe. On Windows run the workflow and Grad together inside Linux. Supply UTF-8 JSONL with one text conversation per line ending in a user question and assistant answer. Keep evaluation prompts separate from training. For example, put this line in `train.jsonl`.
+
+```json
+{"messages":[{"role":"user","content":"What is 2 + 3?"},{"role":"assistant","content":"5"}]}
+```
+
+Put a different example in `test.jsonl`, such as the question `What is 4 + 3?` with answer `7`. First check the CPU plan. The second command uses Grad's randomly initialized test model to exercise training, merging and local evaluation.
+
+```sh
+model-workflow grad --run runs/grad-plan --model test/tiny-qwen3 --data train.jsonl --device cpu --plan
+python -m pip install transformers
+model-workflow grad --run runs/grad-smoke --model test/tiny-qwen3 --data train.jsonl --test test.jsonl --device cpu --quant none
+```
+
+For real runs choose a compatible Grad catalog model, set `--epochs` and supply a task-specific `--target`. Use `--qlora` on supported CUDA devices. Grad stores its local training bundle under the run directory. The harness evaluates the complete merged export with greedy decoding up to 128 new tokens. `--quant none` uses Hugging Face weights. The default `q4_k_m` GGUF path requires `llama-cpp-python` plus llama.cpp's `convert_hf_to_gguf.py` and `llama-quantize` on PATH. A small adapter can still produce a large merged model, so check the size of the intended base against `--max-mb` before training. A 0.8B base at 4-bit is about 400 MB, so it needs a raised cap.
 
 ## Run each project
 
