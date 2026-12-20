@@ -4,8 +4,8 @@
   "run": "artifacts/arena/tango",
   "model": {
     "kind": "tango",
-    "trained_steps": 2000,
-    "train_puzzles": 2858,
+    "trained_steps": 3000,
+    "train_puzzles": 15785,
     "seed": 0
   },
   "parameters": 426626,
@@ -14,31 +14,31 @@
   "summary": {
     "oneshot:trained": {
       "description": "One network pass, no rules",
-      "solved": 85,
+      "solved": 123,
       "total": 300,
-      "rate": 28.33,
+      "rate": 41.0,
       "wilson95": [
-        23.53,
-        33.68
+        35.58,
+        46.65
       ],
       "mean_expanded_states": 0.0,
       "budget_exhausted": 0,
-      "p50_ms": 3.23,
-      "p95_ms": 9.06
+      "p50_ms": 2.01,
+      "p95_ms": 2.42
     },
     "neural:trained": {
       "description": "Network picks every move, rules block illegal moves, no backtracking",
-      "solved": 252,
+      "solved": 279,
       "total": 300,
-      "rate": 84.0,
+      "rate": 93.0,
       "wilson95": [
-        79.43,
-        87.71
+        89.54,
+        95.38
       ],
-      "mean_expanded_states": 29.74,
+      "mean_expanded_states": 29.84,
       "budget_exhausted": 0,
-      "p50_ms": 120.45,
-      "p95_ms": 183.44
+      "p50_ms": 58.5,
+      "p95_ms": 65.84
     },
     "neural:untrained": {
       "description": "Same, random-initialised network (control)",
@@ -51,8 +51,8 @@
       ],
       "mean_expanded_states": 23.67,
       "budget_exhausted": 0,
-      "p50_ms": 98.22,
-      "p95_ms": 153.38
+      "p50_ms": 48.34,
+      "p95_ms": 55.59
     },
     "search:trained": {
       "description": "Backtracking ordered by the trained network",
@@ -63,10 +63,10 @@
         98.74,
         100.0
       ],
-      "mean_expanded_states": 35.27,
+      "mean_expanded_states": 32.9,
       "budget_exhausted": 0,
-      "p50_ms": 121.39,
-      "p95_ms": 244.04
+      "p50_ms": 57.25,
+      "p95_ms": 68.74
     },
     "search:untrained": {
       "description": "Backtracking ordered by a random network (control)",
@@ -79,8 +79,8 @@
       ],
       "mean_expanded_states": 64.37,
       "budget_exhausted": 0,
-      "p50_ms": 161.53,
-      "p95_ms": 823.8
+      "p50_ms": 72.78,
+      "p95_ms": 356.13
     },
     "exact:none": {
       "description": "Classical backtracking, no network (baseline)",
@@ -93,39 +93,39 @@
       ],
       "mean_expanded_states": 71.12,
       "budget_exhausted": 0,
-      "p50_ms": 12.57,
-      "p95_ms": 56.95
+      "p50_ms": 5.81,
+      "p95_ms": 29.58
     }
   },
   "by_group": {
     "6x6": {
       "oneshot:trained": {
         "description": "One network pass, no rules",
-        "solved": 85,
+        "solved": 123,
         "total": 300,
-        "rate": 28.33,
+        "rate": 41.0,
         "wilson95": [
-          23.53,
-          33.68
+          35.58,
+          46.65
         ],
         "mean_expanded_states": 0.0,
         "budget_exhausted": 0,
-        "p50_ms": 3.23,
-        "p95_ms": 9.06
+        "p50_ms": 2.01,
+        "p95_ms": 2.42
       },
       "neural:trained": {
         "description": "Network picks every move, rules block illegal moves, no backtracking",
-        "solved": 252,
+        "solved": 279,
         "total": 300,
-        "rate": 84.0,
+        "rate": 93.0,
         "wilson95": [
-          79.43,
-          87.71
+          89.54,
+          95.38
         ],
-        "mean_expanded_states": 29.74,
+        "mean_expanded_states": 29.84,
         "budget_exhausted": 0,
-        "p50_ms": 120.45,
-        "p95_ms": 183.44
+        "p50_ms": 58.5,
+        "p95_ms": 65.84
       },
       "neural:untrained": {
         "description": "Same, random-initialised network (control)",
@@ -138,8 +138,8 @@
         ],
         "mean_expanded_states": 23.67,
         "budget_exhausted": 0,
-        "p50_ms": 98.22,
-        "p95_ms": 153.38
+        "p50_ms": 48.34,
+        "p95_ms": 55.59
       },
       "search:trained": {
         "description": "Backtracking ordered by the trained network",
@@ -150,10 +150,10 @@
           98.74,
           100.0
         ],
-        "mean_expanded_states": 35.27,
+        "mean_expanded_states": 32.9,
         "budget_exhausted": 0,
-        "p50_ms": 121.39,
-        "p95_ms": 244.04
+        "p50_ms": 57.25,
+        "p95_ms": 68.74
       },
       "search:untrained": {
         "description": "Backtracking ordered by a random network (control)",
@@ -166,8 +166,8 @@
         ],
         "mean_expanded_states": 64.37,
         "budget_exhausted": 0,
-        "p50_ms": 161.53,
-        "p95_ms": 823.8
+        "p50_ms": 72.78,
+        "p95_ms": 356.13
       },
       "exact:none": {
         "description": "Classical backtracking, no network (baseline)",
@@ -180,16 +180,16 @@
         ],
         "mean_expanded_states": 71.12,
         "budget_exhausted": 0,
-        "p50_ms": 12.57,
-        "p95_ms": 56.95
+        "p50_ms": 5.81,
+        "p95_ms": 29.58
       }
     }
   },
   "environment": {
-    "torch": "2.6.0+cpu",
-    "python": "3.13.16",
+    "torch": "2.11.0+cu128",
+    "python": "3.12.13",
     "threads": 1,
     "device": "cpu",
-    "date": "2026-10-20"
+    "date": "2026-12-20"
   }
 }

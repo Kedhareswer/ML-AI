@@ -1,16 +1,29 @@
 {
   "kind": "tango",
-  "steps": 2000,
+  "steps": 3000,
   "batch_size": 64,
-  "lr": 0.001,
+  "lr": 0.0003,
   "seed": 0,
-  "train_puzzles": 2858,
+  "train_puzzles": 15785,
   "bf16_autocast": true,
-  "trained_steps": 2000,
+  "trained_steps": 3000,
   "parameters": 426626,
-  "weights_bytes": 1730866,
-  "train_seconds": 844.2,
-  "torch": "2.6.0+cpu",
-  "device": "cpu",
-  "initialisation": "random (torch.manual_seed)"
+  "weights_bytes": 1731199,
+  "train_seconds": 50.0,
+  "torch": "2.11.0+cu128",
+  "device": "cuda",
+  "initialisation": "fine-tuned from the previous packaged tango network (sha256 af266ba43f39a3167f058575beeb920ff9546aae1dfa7bc8bb40d668ece96eed)",
+  "parent_sha256": "af266ba43f39a3167f058575beeb920ff9546aae1dfa7bc8bb40d668ece96eed",
+  "training_pool": "data/tango-big/train.jsonl: build_datasets.py --scale 5, plus the parent's failures repeated once",
+  "promotion": {
+    "date": "2026-12-20",
+    "held_out_500": {
+      "parent": 0.846,
+      "candidate": 0.928,
+      "wins": 53,
+      "losses": 12,
+      "p_value": 2.786234342464335e-07
+    },
+    "report": "benchmarks/arena/loop/README.md"
+  }
 }

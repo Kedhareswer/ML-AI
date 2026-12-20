@@ -22,9 +22,9 @@ In Sudoku, choose **Network + backtracking search**, then **Network only (one pa
 |---|---|---|---:|---|---|
 | Sudoku | fills 9×9 cells | GridNet, width 128, 12 blocks | 3.37M | 383,200 real Sudoku-Extreme puzzles | 20.7% network only · 95.0% with search |
 | Mini Sudoku | fills 6×6 cells | GridNet, width 64, 6 blocks | 0.43M | 10,000 generated puzzles | 99.3% · 100% |
-| Tango | places suns and moons | GridNet, width 64, 6 blocks | 0.43M | 2,858 generated puzzles | 84.0% · 100% |
+| Tango | places suns and moons | GridNet, width 64, 6 blocks | 0.43M | 2,858 generated puzzles, then fine-tuned on 14,000 | 93.0% · 100% |
 | Queens | places one queen per row | GridNet, width 64, 6 blocks | 0.43M | 2,000 generated puzzles | 90.3% · 100% |
-| Zip | draws the path | GridNet, width 64, 6 blocks | 0.43M | 2,000 generated puzzles | 70.3% · 100% |
+| Zip | draws the path | GridNet, width 64, 6 blocks | 0.43M | 2,000 generated puzzles, then fine-tuned on 10,000 | 77.0% · 100% |
 | Patches | cuts rectangles | GridNet, width 64, 6 blocks | 0.43M | 15,000 generated puzzles | 72.3% · 100% |
 | Wend | splits letters into words | GridNet, width 64, 6 blocks | 0.44M | 15,000 generated puzzles | 22.0% · 100% |
 | Chess | picks the next move | ResNet policy, width 96, 6 blocks | 1.02M | 1.18M Lichess puzzle positions | 44.0% · 58.7% of held-out Lichess puzzles |
@@ -56,7 +56,10 @@ network handles several board sizes.
   (Patches), word boundaries (Wend).
 - **Training** ([arena/train.py](https://github.com/Kedhareswer/ML-AI/blob/main/reasoning_harness/arena/train.py)): cross-entropy on the unique solution,
   AdamW at lr 0.001, batch 64, 2,000 steps (2,500 for Sudoku), bf16 autocast
-  on CPU, seed 0, resumable checkpoints.
+  on CPU, seed 0, resumable checkpoints. The Zip and Tango networks were then
+  fine-tuned on CUDA for 3,000 steps at lr 0.0003, on pools five times larger
+  (10,000 and 14,000 puzzles) with the original network's failures repeated once
+  ([report](https://github.com/Kedhareswer/ML-AI/blob/main/reasoning_harness/benchmarks/arena/loop/README.md)).
 - **Solving** ([arena/search.py](https://github.com/Kedhareswer/ML-AI/blob/main/reasoning_harness/arena/search.py)): *network only* fills the most
   confident legal cell, re-runs the network and repeats. *Network + search* is
   depth-first backtracking that tries the network's most likely values first.
@@ -127,15 +130,17 @@ still in the repo but no longer used by the app.
 |---|---:|---:|---:|---:|
 | Sudoku (real, Sudoku-Extreme) | 20.7% | 0.0% | 95.0%\* | 100% |
 | Mini Sudoku | 99.3% | 0.7% | 100% | 100% |
-| Tango | 84.0% | 0.0% | 100% | 100% |
+| Tango | 93.0%† | 0.0% | 100% | 100% |
 | Queens | 90.3% | 0.3% | 100% | 100% |
-| Zip | 70.3% | 0.0% | 100% | 100% |
+| Zip | 77.0%† | 0.0% | 100% | 100% |
 | Patches | 72.3% | 2.3% | 100% | 100% |
 | Wend | 22.0% | 2.3% | 100% | 100% |
 | Chess, held-out Lichess puzzles | 44.0% | 0.3% | 58.7% | 52.3% (search, no network) |
 | Chess, 297 Lichess daily puzzles | 18.2% | 0.0% | 30.0% | 22.6% (search, no network) |
 
 \* 2,000-state budget; 15 of the hardest puzzles ran out of budget.
+
+† After fine-tuning on 20 December 2026. The earlier networks scored 84.0% (Tango) and 70.3% (Zip).
 
 ### Games
 

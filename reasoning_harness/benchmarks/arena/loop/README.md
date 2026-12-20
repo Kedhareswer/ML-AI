@@ -2,7 +2,7 @@
 
 Tested on 20 December 2026 on an RTX 5050 Laptop GPU. Arena networks improved significantly on Zip and Tango by fine-tuning the packaged network on a training pool five times larger. Repeating the puzzles the parent got wrong (mining) added nothing measurable on top of that.
 
-The new networks are local runs. They haven't replaced the packaged weights in `artifacts/arena/`.
+Both mined networks were promoted to `artifacts/arena/zip` and `artifacts/arena/tango` the same day. Each manifest records its parent's SHA-256 hash. On the official 300-puzzle reports, Zip went from 70.3% to 77.0% and Tango from 84.0% to 93.0%.
 
 ## Results
 
@@ -57,6 +57,5 @@ For Tango, use `--kinds tango` and the Tango paths. The first 2,000 Zip and 2,80
 
 ## Next
 
-- Promote the two fine-tuned networks into `artifacts/arena/`, after regenerating their per-kind benchmark reports. This is a decision for the owner.
 - Mining adds nothing measurable at this pool size. Two options are to drop it for Arena, or to test it where data is scarce, such as Sudoku and Wend, whose network-only solve rates are 20.7% and 22.0%.
 - Apply the same fine-tuning to Patches (72.3%) and Queens (90.3%).
