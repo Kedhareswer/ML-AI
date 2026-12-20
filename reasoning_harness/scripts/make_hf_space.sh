@@ -25,5 +25,6 @@ cat > "$out/.gitattributes" <<'ATTR'
 *.pt filter=lfs diff=lfs merge=lfs -text
 *.npy filter=lfs diff=lfs merge=lfs -text
 *.nnue filter=lfs diff=lfs merge=lfs -text
+*.npz filter=lfs diff=lfs merge=lfs -text
 ATTR
 du -sh "$out"

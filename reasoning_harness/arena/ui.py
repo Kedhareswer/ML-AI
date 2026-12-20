@@ -1,5 +1,6 @@
 """Local browser UI for every trained model (Python standard library HTTP server)."""
 import json
+import traceback
 import random
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -171,9 +172,9 @@ def serve(root="artifacts/arena", port=7861, tests="benchmarks/arena", host="127
             except KeyError:
                 self.send(404, {"error": "not found"})
             except (ValueError, TypeError) as e:
+                traceback.print_exc()
                 self.send(400, {"error": str(e)})
             except Exception as e:  # answer in JSON instead of dropping the connection
-                import traceback
                 traceback.print_exc()
                 self.send(500, {"error": f"server error: {type(e).__name__}"})
 

@@ -5,7 +5,8 @@
     python scripts/sync_hf_space.py build/hf-space --apply    # upload it as one commit
 
 Every file is compared by content hash, so the Space never runs a mix of old and new code.
-README.md and .gitattributes are left alone: the Space page has its own README.
+README.md is left alone: the Space page has its own README. .gitattributes is synced too,
+since a large file it does not list is checked out as a pointer and fails to load.
 """
 import argparse
 import hashlib
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
 
-KEEP = {"README.md", ".gitattributes"}
+KEEP = {"README.md"}
 
 
 def blob_sha(data):
