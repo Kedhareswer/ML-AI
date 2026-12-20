@@ -102,8 +102,8 @@ def arena_data(args):
     if info.get("kind") != rows[0]["kind"]:
         raise SystemExit("Mining weights must match the puzzle kind")
     sample = tests[:args.limit]
-    solved = sum(solve(from_json(row), net, "neural")["solved"] for row in sample)
-    save(args.run / "parent.json", {"score": solved / len(sample), "cases": len(sample)})
+    solved = [solve(from_json(row), net, "neural")["solved"] for row in sample]
+    save(args.run / "parent.json", {"score": sum(solved) / len(sample), "cases": len(sample), "solved": solved})
     output = args.run / "retrain.jsonl"
     corrections_path = args.run / "corrections.jsonl"
     with output.open("x", encoding="utf-8") as data, corrections_path.open("x", encoding="utf-8") as corrections:
@@ -231,6 +231,15 @@ def benchmark(args, evaluation):
     return metric, solved / total, cases
 
 
+def mcnemar(candidate, parent):
+    """Puzzles only the candidate solves, only the parent solves, and the exact two-sided p-value."""
+    wins = sum(c and not p for c, p in zip(candidate, parent))
+    losses = sum(p and not c for c, p in zip(candidate, parent))
+    total = wins + losses
+    tail = sum(math.comb(total, k) for k in range(min(wins, losses) + 1))
+    return wins, losses, min(1.0, 2 * tail / 2 ** total) if total else 1.0
+
+
 def publish(args, files, baseline):
     model = args.run / "model"
     size = sum((model / name).stat().st_size for name in files)
@@ -268,9 +277,20 @@ def publish(args, files, baseline):
     if args.target is not None:
         thresholds.append(args.target)
     if getattr(args, "mine_from", None):
-        entry["parent_score"] = json.loads((args.run / "parent.json").read_bytes())["score"]
+        parent = json.loads((args.run / "parent.json").read_bytes())
+        entry["parent_score"] = parent["score"]
         if score <= entry["parent_score"]:
             reject("Candidate did not improve on the mining model")
+        if "solved" in parent:
+            with (args.run / "eval" / "records.jsonl").open() as records:
+                rows = sorted((json.loads(line) for line in records), key=lambda row: row["index"])
+            candidate = [row["results"]["neural:trained"]["solved"] for row in rows]
+            if len(candidate) != len(parent["solved"]):
+                reject("Candidate and mining model were scored on different puzzles")
+            wins, losses, p_value = mcnemar(candidate, parent["solved"])
+            entry.update(wins=wins, losses=losses, p_value=p_value)
+            if p_value >= args.alpha:
+                reject(f"Gain over the mining model is not significant ({wins} wins, {losses} losses, p={p_value:.3f})")
     if baseline:
         if baseline["metric"] != metric or baseline["cases"] != cases:
             reject("Baseline metric or evaluation cases differ")
@@ -315,6 +335,10 @@ def main(argv=None):
             project.add_argument("--data", required=True, type=Path, help="training dataset")
         if name == "arena":
             project.add_argument("--mine-from", type=Path, help="previous GridNet weights for mining training mistakes")
+            project.add_argument("--warm-start", action="store_true", help="fine-tune the --mine-from network instead of training from scratch")
+            project.add_argument("--lr", type=float, default=1e-3)
+            project.add_argument("--alpha", type=float, default=0.05,
+                                 help="significance level a mined candidate must reach against its parent")
             project.add_argument("--test", required=True, type=Path, help="held-out puzzle dataset")
             project.add_argument("--limit", type=positive, default=300, help="maximum test puzzles")
         elif name == "grad":
@@ -354,6 +378,8 @@ def main(argv=None):
     if args.target is not None and (not math.isfinite(args.target) or args.target < 0
                                     or (args.project != "tinylm" and args.target > 1)):
         parser.error("expected a nonnegative target (0 to 1 for success rates)")
+    if getattr(args, "warm_start", False) and not args.mine_from:
+        parser.error("--warm-start fine-tunes the --mine-from network, so it needs --mine-from")
     if getattr(args, "mine_from", None) and args.mine_from.is_dir():
         args.mine_from = args.mine_from / "weights.pt"
     for key in ("data", "test", "mine_from"):
@@ -405,7 +431,8 @@ def main(argv=None):
         invoke("sys2.cli", "benchmark", "--run", model, "--output", evaluation, "--count", args.count)
         files = ("weights.pt", "config.json", "manifest.json")
     elif args.project == "arena":
-        invoke("arena.cli", "train", "--run", model, "--data", arena_data(args), "--steps", args.steps)
+        init = ("--init", args.mine_from) if args.warm_start else ()
+        invoke("arena.cli", "train", "--run", model, "--data", arena_data(args), "--steps", args.steps, "--lr", args.lr, *init)
         invoke("arena.cli", "bench", "--run", model, "--test", args.test, "--output", evaluation, "--limit", args.limit)
         files = ("weights.pt",)
     elif args.project == "docparse":

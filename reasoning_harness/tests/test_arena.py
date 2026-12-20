@@ -194,5 +194,28 @@ class PinpointTests(unittest.TestCase):
         self.assertFalse({"storm", "snow", "thunder"} & set(out))
 
 
+class TrainingTests(unittest.TestCase):
+    def test_warm_start_begins_from_the_given_network(self):
+        import tempfile
+        from pathlib import Path
+        from arena.nets import load_net, save_net
+        from arena.train import train
+
+        gen = GENERATORS["queens"]
+        rows = [dict(p.to_json(), solution=s) for p, s in (gen(seed) for seed in range(4))]
+        probe = from_json(rows[0])
+        with tempfile.TemporaryDirectory() as folder:
+            torch.manual_seed(7)
+            parent = GridNet(probe.in_ch, probe.out_ch, 16, 1)
+            save_net(parent, Path(folder) / "parent.pt")
+            # With a zero learning rate, a warm start must leave the parent's weights untouched.
+            net, info = train(rows, Path(folder) / "run", steps=1, batch_size=2, lr=0.0,
+                              init=Path(folder) / "parent.pt", log_every=1)
+            self.assertTrue(info["initialisation"].startswith("from "))
+            child, _ = load_net(Path(folder) / "run" / "weights.pt")
+            for a, b in zip(parent.state_dict().values(), child.state_dict().values()):
+                self.assertTrue(torch.equal(a, b))
+
+
 if __name__ == "__main__":
     unittest.main()

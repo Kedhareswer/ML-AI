@@ -63,7 +63,7 @@ Set `--target` to require a minimum success fraction from 0 to 1, or a **maximum
 
 ### Retrain Arena on hard examples
 
-After generating Queens data as described below, use the packaged network to find mistakes on the training split. The workflow checks clue overlap with the held-out data and verifies the supplied solutions. Each missed training puzzle appears once more in `retrain.jsonl` and is recorded in `corrections.jsonl`. Arena trains a fresh candidate. With `--mine-from`, export requires a strict improvement over the mining network on the same evaluation puzzles. Reserve a separate final test set for reporting after repeated tuning.
+After generating Queens data as described below, use the packaged network to find mistakes on the training split. The workflow checks clue overlap with the held-out data and verifies the supplied solutions. Each missed training puzzle appears once more in `retrain.jsonl` and is recorded in `corrections.jsonl`. Arena trains a fresh candidate, or with `--warm-start` fine-tunes the mining network itself. Pair `--warm-start` with a lower `--lr`, such as `3e-4`. With `--mine-from`, export requires a higher score than the mining network on the same evaluation puzzles, and the gain must pass an exact McNemar test on the puzzles only one of them solves. `--alpha` sets the significance level, 0.05 by default, and `workflow.json` records the wins, losses and p-value. Training uses CUDA when it is available. Reserve a separate final test set for reporting after repeated tuning.
 
 ```sh
 model-workflow arena --run runs/queens-next --data data/queens/train.jsonl --test data/queens/test.jsonl --mine-from artifacts/arena/queens

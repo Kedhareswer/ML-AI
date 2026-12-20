@@ -63,6 +63,37 @@ class WorkflowTests(unittest.TestCase):
             workflow.publish(self.args, ["weights.pt"], None)
         self.assertFalse((self.run_dir / "export.zip").exists())
 
+    def test_mcnemar_counts_discordant_puzzles(self):
+        self.assertEqual(workflow.mcnemar([True, True, False], [True, False, True]), (1, 1, 1.0))
+        wins, losses, p_value = workflow.mcnemar([True] * 10, [False] * 10)
+        self.assertEqual((wins, losses), (10, 0))
+        self.assertAlmostEqual(p_value, 2 / 1024)
+
+    def mined_run(self, parent, candidate):
+        self.args.project = "arena"
+        self.args.mine_from = self.weights
+        self.args.test = self.run_dir / "test.jsonl"
+        self.args.test.write_text("{}")
+        self.args.limit = len(parent)
+        self.args.alpha = 0.05
+        (self.run_dir / "retrain.jsonl").touch()
+        workflow.save(self.model / "manifest.json", {"kind": "zip"})
+        workflow.save(self.run_dir / "parent.json", {"score": sum(parent) / len(parent), "cases": len(parent), "solved": parent})
+        rows = [{"index": i, "results": {"neural:trained": {"solved": s}}} for i, s in enumerate(candidate)]
+        (self.run_dir / "eval/records.jsonl").write_text("\n".join(map(json.dumps, rows)))
+
+    def test_small_gain_over_parent_is_not_enough(self):
+        self.mined_run([True] * 30 + [False] * 70, [True] * 31 + [False] * 69)
+        with self.assertRaisesRegex(SystemExit, "not significant"):
+            workflow.publish(self.args, ["weights.pt"], None)
+        self.assertFalse((self.run_dir / "export.zip").exists())
+
+    def test_significant_gain_over_parent_is_published(self):
+        self.mined_run([True] * 30 + [False] * 70, [True] * 50 + [False] * 50)
+        workflow.publish(self.args, ["weights.pt"], None)
+        entry = json.loads((self.run_dir / "workflow.json").read_text())
+        self.assertEqual((entry["status"], entry["wins"], entry["losses"]), ("accepted", 20, 0))
+
     def test_copied_arena_puzzle_is_rejected_even_with_a_new_seed(self):
         row = {"kind": "queens", "regions": [[n] * 4 for n in range(4)], "solution": [1, 3, 0, 2]}
         self.args.data = self.run_dir / "train.jsonl"

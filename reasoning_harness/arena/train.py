@@ -14,7 +14,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .nets import GridNet, save_net
+from .nets import GridNet, load_net, save_net
 from .registry import from_json
 
 
@@ -47,7 +47,7 @@ def loss_fn(kind_loss, out, mask, target, lmask):
 
 
 def train(rows, run, steps=3000, batch_size=64, width=96, blocks=8, lr=1e-3, seed=0,
-          resume=False, threads=2, val_rows=None, log_every=50, ckpt_every=250, bf16=True, device="cpu"):
+          resume=False, threads=2, val_rows=None, log_every=50, ckpt_every=250, bf16=True, device="cpu", init=None):
     # CPUs without native bf16 emulate it at roughly 30x the fp32 cost, so bf16 is kept for CUDA only.
     bf16 = bf16 and device == "cuda"
     torch.set_num_threads(threads)
@@ -83,7 +83,12 @@ def train(rows, run, steps=3000, batch_size=64, width=96, blocks=8, lr=1e-3, see
         cfg = {"kind": probe.name, "steps": steps, "batch_size": batch_size, "lr": lr, "seed": seed,
                "train_puzzles": len(rows), "bf16_autocast": bf16}
         torch.manual_seed(seed)
-        net = GridNet(probe.in_ch, probe.out_ch, width, blocks).to(device)
+        if init:
+            net, _ = load_net(init)  # fine-tune an existing network instead of starting from random weights
+            cfg["init"] = str(init)
+            net.train().to(device)
+        else:
+            net = GridNet(probe.in_ch, probe.out_ch, width, blocks).to(device)
         opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=0.01)
         rng = np.random.default_rng(seed)
         start = 0
@@ -139,6 +144,6 @@ def train(rows, run, steps=3000, batch_size=64, width=96, blocks=8, lr=1e-3, see
                                        "seed": cfg["seed"]})
     info = {**cfg, "trained_steps": step, "parameters": net.parameters_count(),
             "weights_bytes": (run / "weights.pt").stat().st_size, "train_seconds": round(time.time() - t0, 1),
-            "torch": torch.__version__, "device": device, "initialisation": "random (torch.manual_seed)"}
+            "torch": torch.__version__, "device": device, "initialisation": f"from {init}" if init else "random (torch.manual_seed)"}
     (run / "manifest.json").write_text(json.dumps(info, indent=2))
     return net, info

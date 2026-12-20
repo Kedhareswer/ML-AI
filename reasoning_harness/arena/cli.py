@@ -30,6 +30,7 @@ def main(argv=None):
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--threads", type=int, default=2)
     t.add_argument("--device", default="auto", choices=("auto", "cpu", "cuda"))
+    t.add_argument("--init", help="GridNet weights to fine-tune instead of random initialisation")
     t.add_argument("--resume", action="store_true")
 
     b = sub.add_parser("bench", help="benchmark a trained puzzle network on held-out puzzles")
@@ -60,7 +61,8 @@ def main(argv=None):
         val = _rows(None, args.val, 256) if args.val else None
         _, info = train(rows, args.run, args.steps, args.batch_size, args.width, args.blocks, args.lr,
                         args.seed, args.resume, args.threads, val,
-                        device=("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device)
+                        device=("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device,
+                        init=args.init)
         print(json.dumps(info, indent=2))
     elif args.cmd == "bench":
         from .bench import run_bench
