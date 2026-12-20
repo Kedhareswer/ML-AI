@@ -71,13 +71,11 @@ const KINDS={
  checkers:{label:"Checkers",rules:"American checkers. The trained network plays Black (bottom, dark pieces) against an engine playing Red (top). Captures are compulsory."},
  pinpoint:{label:"Pinpoint",rules:"Five clues share one linking word: a category (mercury, venus → planet), a phrase (poker, baby → face: poker face, baby face) or a compound (butter, dragon → fly: butterfly). After each clue the model guesses that word, using links counted in Wikipedia text, and shows why it fits each clue. Measured: right about a third of the time on handwritten puzzles, much less on abstract categories."}
 };
-// t: button title, d: one-line description; ours:false marks the baseline shown only for comparison
-const MODES={neural:{t:"Our network alone",d:"Fills one cell at a time with no undo, so one wrong guess fails the puzzle.",ours:true},
- search:{t:"Our network + search",d:"The network ranks the moves; the search backs up when a guess goes wrong.",ours:true},
- exact:{t:"Classical solver",d:"No AI: plain backtracking. Not ours, shown so you can compare.",ours:false}};
-const CHESS_MODES={neural:{t:"Our network alone",d:"Plays the move the network likes best, with no look-ahead.",ours:true},
- search:{t:"Our network + search",d:"The network guides an alpha-beta search a few moves deep.",ours:true},
- classic:{t:"Classical search",d:"No AI: alpha-beta with material counting. Not ours, shown so you can compare.",ours:false}};
+// t: button title, d: one-line description. Only our networks are offered; the classical solvers stay in the API for benchmarks.
+const MODES={neural:{t:"Our network alone",d:"Fills one cell at a time with no undo, so one wrong guess fails the puzzle."},
+ search:{t:"Our network + search",d:"The network ranks the moves; the search backs up when a guess goes wrong."}};
+const CHESS_MODES={neural:{t:"Our network alone",d:"Plays the move the network likes best, with no look-ahead."},
+ search:{t:"Our network + search",d:"The network guides an alpha-beta search a few moves deep."}};
 let kind="sudoku",row=null,busy=false,timer=null;
 const $=id=>document.getElementById(id);
 const tabs=$("tabs");
@@ -95,7 +93,7 @@ function buttons(){
  const B=$("buttons");B.innerHTML="";
  const head=t=>B.appendChild(el("h3","",t));
  const add=(t,f,id)=>{const b=document.createElement("button");if(t.t){b.append(el("span","t",t.t),el("span","d",t.d))}else b.textContent=t;b.onclick=f;if(id)b.dataset.id=id;B.appendChild(b)};
- const solvers=(modes,f)=>{head("2 · Solve it");for(const m in modes){if(!modes[m].ours)head("Compare with");add(modes[m],()=>f(m),m)}};
+ const solvers=(modes,f)=>{head("2 · Solve it");for(const m in modes)add(modes[m],()=>f(m),m)};
  if(kind==="checkers"){head("Watch a full game");add("Network vs material engine",()=>game("material"),"g-material");add("Network vs random mover",()=>game("random"),"g-random");head("Or find the best move in a screenshot");uploader(B);return}
  if(kind==="pinpoint"){head("Puzzle");add("New example",()=>newPuzzle());head("Model");add("Reveal clues one by one and guess",()=>pinpoint(false),"pp");
    const box=document.createElement("div");box.innerHTML='<div class="meta">Or type your own clues:</div>'+[1,2,3,4,5].map(i=>`<input class="pin" id="pin${i}" placeholder="clue ${i}">`).join("")+'';B.appendChild(box);add("Guess my clues",()=>pinpoint(true),"pp-own");return}
